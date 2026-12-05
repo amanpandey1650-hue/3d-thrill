@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { Adventure, formatINR } from '../data/adventures';
+import { getGuestToken, supabase } from '../lib/supabase';
 import { SafeAdventureImage } from './SafeAdventureImage';
 
 interface BookingModalProps {
@@ -120,6 +121,7 @@ export function BookingModal({ adventure, onClose, onMarkUnlocked }: BookingModa
   const [errors, setErrors] = useState<FormErrors>({});
   const [bookingId, setBookingId] = useState<string>('');
   const [copied, setCopied] = useState<boolean>(false);
+  const [cloudSaveState, setCloudSaveState] = useState<'idle' | 'saving' | 'saved' | 'local'>('idle');
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -133,6 +135,7 @@ export function BookingModal({ adventure, onClose, onMarkUnlocked }: BookingModa
       setErrors({});
       setCopied(false);
       setBookingId('');
+      setCloudSaveState('idle');
       if (!dialog.open) {
         dialog.showModal();
       }
@@ -222,8 +225,36 @@ export function BookingModal({ adventure, onClose, onMarkUnlocked }: BookingModa
     }
 
     const randDigits = Math.floor(1000 + Math.random() * 9000);
-    setBookingId(`BT3D-${adventure.hubCode}-${randDigits}`);
+    const nextBookingId = `BT3D-${adventure.hubCode}-${randDigits}`;
+    setBookingId(nextBookingId);
     setStep(3);
+
+    if (!supabase) {
+      setCloudSaveState('local');
+      return;
+    }
+
+    setCloudSaveState('saving');
+    void supabase
+      .from('thrill_bookings')
+      .insert({
+        booking_code: nextBookingId,
+        guest_token: getGuestToken(),
+        adventure_id: adventure.id,
+        adventure_title: adventure.title,
+        hub_code: adventure.hubCode,
+        booking_date: date,
+        adventurers,
+        include_gopro: includeGoPro,
+        experience_level: experienceLevel,
+        full_name: fullName.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        grand_total_inr: grandTotal,
+      })
+      .then(({ error }) => {
+        setCloudSaveState(error ? 'local' : 'saved');
+      });
   };
 
   const handleCopyBookingId = async () => {
@@ -695,11 +726,23 @@ export function BookingModal({ adventure, onClose, onMarkUnlocked }: BookingModa
           {/* STEP 3: Stylized Editorial Digital Boarding Pass */}
           {step === 3 && (
             <div className="space-y-5">
-              <div className="flex items-center gap-2.5 rounded-xl border border-[#CBE7E2] bg-[#EDF7F5] px-4 py-3 text-sm font-medium text-[#0F766E]">
-                <CheckCircle2 className="h-5 w-5 shrink-0 text-[#0F766E]" aria-hidden="true" />
-                <span>
-                  Thrill Confirmed! Your Digital Boarding Pass is ready for dispatch check-in.
-                </span>
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#CBE7E2] bg-[#EDF7F5] px-4 py-3 text-sm font-medium text-[#0F766E]">
+                <div className="flex items-center gap-2.5">
+                  <CheckCircle2 className="h-5 w-5 shrink-0 text-[#0F766E]" aria-hidden="true" />
+                  <span>
+                    Thrill Confirmed! Your Digital Boarding Pass is ready for dispatch check-in.
+                  </span>
+                </div>
+                {cloudSaveState === 'saved' && (
+                  <span className="rounded-full bg-white/85 px-2.5 py-0.5 text-[11px] font-semibold text-[#0F766E]">
+                    Saved to Cloud
+                  </span>
+                )}
+                {cloudSaveState === 'saving' && (
+                  <span className="rounded-full bg-white/85 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
+                    Syncing...
+                  </span>
+                )}
               </div>
 
               {/* Boarding Pass Ticket */}

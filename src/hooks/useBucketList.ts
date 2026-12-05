@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ADVENTURES, Adventure } from '../data/adventures';
+import { getGuestToken, supabase } from '../lib/supabase';
 
 export type BucketStatus = 'planned' | 'completed';
 
@@ -46,6 +47,42 @@ function readBucketListFromStorage(): BucketListItem[] {
 
 export function useBucketList() {
   const [items, setItems] = useState<BucketListItem[]>(readBucketListFromStorage);
+  const [cloudSynced, setCloudSynced] = useState<boolean>(false);
+  const itemsRef = useRef<BucketListItem[]>(items);
+  itemsRef.current = items;
+
+  const syncUpsert = useCallback((entry: BucketListItem) => {
+    if (!supabase) return;
+    const guestToken = getGuestToken();
+    void supabase
+      .from('bucket_list_items')
+      .upsert(
+        {
+          guest_token: guestToken,
+          adventure_id: entry.adventureId,
+          status: entry.status,
+          added_at: entry.addedAt,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'guest_token,adventure_id' }
+      )
+      .then(({ error }) => {
+        if (!error) setCloudSynced(true);
+      });
+  }, []);
+
+  const syncDelete = useCallback((adventureId: string) => {
+    if (!supabase) return;
+    const guestToken = getGuestToken();
+    void supabase
+      .from('bucket_list_items')
+      .delete()
+      .eq('guest_token', guestToken)
+      .eq('adventure_id', adventureId)
+      .then(({ error }) => {
+        if (!error) setCloudSynced(true);
+      });
+  }, []);
 
   useEffect(() => {
     try {
@@ -54,6 +91,63 @@ export function useBucketList() {
       // Ignore storage quota errors in private browsing
     }
   }, [items]);
+
+  // Initial sync with Supabase on mount
+  useEffect(() => {
+    if (!supabase) return;
+    const client = supabase;
+    let active = true;
+    const guestToken = getGuestToken();
+    const validIds = new Set(ADVENTURES.map((a) => a.id));
+
+    void (async () => {
+      const { data, error } = await client
+        .from('bucket_list_items')
+        .select('adventure_id, status, added_at')
+        .eq('guest_token', guestToken)
+        .order('added_at', { ascending: false });
+
+      if (!active || error) return;
+
+      if (data && data.length > 0) {
+        const remoteItems: BucketListItem[] = data
+          .filter(
+            (row): row is { adventure_id: string; status: BucketStatus; added_at: string } =>
+              validIds.has(row.adventure_id) &&
+              (row.status === 'planned' || row.status === 'completed')
+          )
+          .map((row) => ({
+            adventureId: row.adventure_id,
+            status: row.status,
+            addedAt: row.added_at,
+          }));
+        setItems(remoteItems);
+        setCloudSynced(true);
+      } else {
+        // Seed initial starter/local bucket list items to Supabase for this guest session
+        const localCurrent = readBucketListFromStorage();
+        if (localCurrent.length > 0) {
+          const rows = localCurrent.map((entry) => ({
+            guest_token: guestToken,
+            adventure_id: entry.adventureId,
+            status: entry.status,
+            added_at: entry.addedAt,
+            updated_at: new Date().toISOString(),
+          }));
+          const { error: seedError } = await client
+            .from('bucket_list_items')
+            .upsert(rows, { onConflict: 'guest_token,adventure_id' });
+          if (active && !seedError) {
+            setCloudSynced(true);
+          }
+        }
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const isSaved = useCallback(
     (adventureId: string) => items.some((item) => item.adventureId === adventureId),
@@ -68,56 +162,75 @@ export function useBucketList() {
     [items]
   );
 
-  const toggleSave = useCallback((adventureId: string) => {
-    setItems((prev) => {
-      const exists = prev.some((item) => item.adventureId === adventureId);
+  const toggleSave = useCallback(
+    (adventureId: string) => {
+      const exists = itemsRef.current.some((item) => item.adventureId === adventureId);
       if (exists) {
-        return prev.filter((item) => item.adventureId !== adventureId);
+        setItems((prev) => prev.filter((item) => item.adventureId !== adventureId));
+        syncDelete(adventureId);
+        return;
       }
-      return [
-        ...prev,
-        {
-          adventureId,
-          status: 'planned',
-          addedAt: new Date().toISOString(),
-        },
-      ];
-    });
-  }, []);
+      const entry: BucketListItem = {
+        adventureId,
+        status: 'planned',
+        addedAt: new Date().toISOString(),
+      };
+      setItems((prev) =>
+        prev.some((item) => item.adventureId === adventureId) ? prev : [...prev, entry]
+      );
+      syncUpsert(entry);
+    },
+    [syncDelete, syncUpsert]
+  );
 
-  const addIfMissing = useCallback((adventureId: string, status: BucketStatus = 'planned') => {
-    setItems((prev) => {
-      const idx = prev.findIndex((item) => item.adventureId === adventureId);
-      if (idx >= 0) {
-        if (prev[idx].status === status) return prev;
-        const copy = [...prev];
-        copy[idx] = { ...copy[idx], status };
-        return copy;
+  const addIfMissing = useCallback(
+    (adventureId: string, status: BucketStatus = 'planned') => {
+      const existing = itemsRef.current.find((item) => item.adventureId === adventureId);
+      if (existing) {
+        if (existing.status === status) return;
+        const updated: BucketListItem = { ...existing, status };
+        setItems((prev) =>
+          prev.map((item) => (item.adventureId === adventureId ? updated : item))
+        );
+        syncUpsert(updated);
+        return;
       }
-      return [
-        ...prev,
-        {
-          adventureId,
-          status,
-          addedAt: new Date().toISOString(),
-        },
-      ];
-    });
-  }, []);
+      const entry: BucketListItem = {
+        adventureId,
+        status,
+        addedAt: new Date().toISOString(),
+      };
+      setItems((prev) =>
+        prev.some((item) => item.adventureId === adventureId) ? prev : [...prev, entry]
+      );
+      syncUpsert(entry);
+    },
+    [syncUpsert]
+  );
 
-  const removeItem = useCallback((adventureId: string) => {
-    setItems((prev) => prev.filter((item) => item.adventureId !== adventureId));
-  }, []);
+  const removeItem = useCallback(
+    (adventureId: string) => {
+      setItems((prev) => prev.filter((item) => item.adventureId !== adventureId));
+      syncDelete(adventureId);
+    },
+    [syncDelete]
+  );
 
-  const toggleStatus = useCallback((adventureId: string) => {
-    setItems((prev) =>
-      prev.map((item) =>
-        item.adventureId === adventureId
-          ? { ...item, status: item.status === 'planned' ? 'completed' : 'planned' }
-          : item
-      )
-    );
-  }, []);
+  const toggleStatus = useCallback(
+    (adventureId: string) => {
+      const existing = itemsRef.current.find((item) => item.adventureId === adventureId);
+      if (!existing) return;
+      const updated: BucketListItem = {
+        ...existing,
+        status: existing.status === 'planned' ? 'completed' : 'planned',
+      };
+      setItems((prev) =>
+        prev.map((item) => (item.adventureId === adventureId ? updated : item))
+      );
+      syncUpsert(updated);
+    },
+    [syncUpsert]
+  );
 
   const hydratedItems = useMemo(() => {
     const adventureMap = new Map<string, Adventure>(ADVENTURES.map((a) => [a.id, a]));
@@ -158,6 +271,7 @@ export function useBucketList() {
     completionPct,
     totalBudgetInr,
     plannedBudgetInr,
+    cloudSynced,
     isSaved,
     getStatus,
     toggleSave,
