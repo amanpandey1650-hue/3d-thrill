@@ -34,7 +34,7 @@ export function ExperiencePreviewPanel({
   return (
     <aside
       aria-label={`${hub.name} experience preview`}
-      className="flex max-h-full w-full flex-col overflow-hidden rounded-2xl border border-[#E7E2D8] bg-white shadow-[0_12px_40px_rgb(15,23,42,0.1)] lg:w-[375px]"
+      className="flex max-h-full w-full flex-col overflow-hidden rounded-3xl border border-white/85 bg-white/88 shadow-[0_24px_60px_rgba(15,23,42,0.14)] ring-1 ring-black/[0.04] backdrop-blur-xl lg:w-[375px]"
     >
       {/* Hub Header */}
       <div className="flex items-start justify-between gap-3 border-b border-[#E7E2D8] p-4 sm:p-5">
@@ -68,7 +68,7 @@ export function ExperiencePreviewPanel({
           return (
             <div
               key={adv.id}
-              className="overflow-hidden rounded-xl border border-[#E7E2D8] bg-[#FAF8F4] transition hover:border-[#D6CFC2]"
+              className="overflow-hidden rounded-2xl border border-[#E7E2D8] bg-[#FAF8F4]/85 transition-all duration-200 hover:border-[#D6CFC2] hover:bg-white hover:shadow-[0_10px_28px_rgba(15,23,42,0.06)]"
             >
               {/* Clean Matching Photo Header */}
               <div className="relative h-32 w-full overflow-hidden bg-slate-100">

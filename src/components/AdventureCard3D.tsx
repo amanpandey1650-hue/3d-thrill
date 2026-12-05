@@ -62,10 +62,14 @@ export function AdventureCard3D({
 
   return (
     <motion.div
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.38, delay: prefersReducedMotion ? 0 : Math.min(index * 0.05, 0.25) }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{
+        duration: 0.42,
+        delay: prefersReducedMotion ? 0 : Math.min((index % 3) * 0.08, 0.24),
+        ease: [0.22, 1, 0.36, 1],
+      }}
       style={{ perspective: 1100 }}
       className="h-full"
     >
@@ -82,7 +86,7 @@ export function AdventureCard3D({
                 transformStyle: 'preserve-3d',
               }
         }
-        className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#E7E2D8] bg-white shadow-[0_8px_30px_rgb(15,23,42,0.06)] transition-all duration-200 hover:border-[#D6CFC2] hover:shadow-[0_16px_40px_rgb(15,23,42,0.1)]"
+        className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-[#E6E0D6] bg-white/95 shadow-[0_12px_36px_rgba(15,23,42,0.055)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-[#D3CBBF] hover:shadow-[0_24px_55px_rgba(15,23,42,0.11)]"
       >
         {/* Subtle daylight pointer sheen */}
         {!prefersReducedMotion && (
@@ -97,16 +101,20 @@ export function AdventureCard3D({
         )}
 
         {/* Clean Uncluttered Photo Container (ONLY 2 floating top-corner elements) */}
-        <div className="relative h-44 w-full overflow-hidden rounded-t-2xl bg-slate-100">
+        <div className="relative h-48 w-full overflow-hidden rounded-t-3xl bg-slate-100">
           <SafeAdventureImage
             src={adventure.imageUrl}
             alt={adventure.imageAlt}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/15 via-transparent to-black/5"
           />
 
           {/* Top-left: Frosted white category + hub code pill */}
-          <div className="absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-[#111827] shadow-sm backdrop-blur-sm">
+          <div className="absolute left-3.5 top-3.5 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/75 bg-white/88 px-2.5 py-1 text-xs font-semibold text-[#111827] shadow-sm backdrop-blur-md">
             <span>{adventure.category}</span>
             <span aria-hidden="true" className="text-slate-300">
               ·
@@ -218,7 +226,7 @@ export function AdventureCard3D({
               <button
                 type="button"
                 onClick={() => onExplore3D(adventure)}
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-[#111827] transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#E2DDD3] bg-white px-3 py-2 text-xs font-semibold text-[#111827] transition hover:border-slate-300 hover:bg-[#FAF8F4] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
               >
                 <Compass className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
                 Explore in 3D
@@ -226,7 +234,7 @@ export function AdventureCard3D({
               <button
                 type="button"
                 onClick={() => onBookNow(adventure)}
-                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#111827] px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#1F2937] hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#111827] px-3 py-2 text-xs font-semibold text-white shadow-[0_6px_18px_rgba(17,24,39,0.16)] transition hover:bg-[#1F2937] hover:shadow-[0_10px_24px_rgba(17,24,39,0.22)] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
               >
                 <Ticket className="h-4 w-4" aria-hidden="true" />
                 Book Now

@@ -217,14 +217,14 @@ export function App() {
         Skip to main content
       </a>
 
-      {/* Sticky White Editorial Navbar */}
-      <header className="sticky top-0 z-40 border-b border-[#E7E2D8] bg-white/90 backdrop-blur-md">
+      {/* Sticky Frosted Glass Editorial Navbar */}
+      <header className="sticky top-0 z-40 border-b border-[#E7E2D8]/80 bg-[#FAF8F4]/80 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
           <a
             href="#india-map"
-            className="flex items-center gap-2.5 rounded-lg py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0F766E]"
+            className="flex items-center gap-2.5 rounded-xl py-1 transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0F766E]"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#111827] text-white shadow-sm">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#111827] text-white shadow-[0_6px_18px_rgba(17,24,39,0.18)]">
               <Compass className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
@@ -237,14 +237,23 @@ export function App() {
             </div>
           </a>
 
-          <nav aria-label="Primary" className="hidden items-center gap-6 text-sm font-semibold md:flex">
-            <a href="#india-map" className="text-[#334155] transition hover:text-[#0F766E]">
+          <nav aria-label="Primary" className="hidden items-center gap-1.5 text-sm font-medium md:flex">
+            <a
+              href="#india-map"
+              className="rounded-full px-3.5 py-1.5 text-[#475569] transition hover:bg-white/85 hover:text-[#111827] hover:shadow-sm"
+            >
               3D India Map
             </a>
-            <a href="#thrill-studio" className="text-[#334155] transition hover:text-[#0F766E]">
+            <a
+              href="#thrill-studio"
+              className="rounded-full px-3.5 py-1.5 text-[#475569] transition hover:bg-white/85 hover:text-[#111827] hover:shadow-sm"
+            >
               3D Thrill Studio
             </a>
-            <a href="#explorer" className="text-[#334155] transition hover:text-[#0F766E]">
+            <a
+              href="#explorer"
+              className="rounded-full px-3.5 py-1.5 text-[#475569] transition hover:bg-white/85 hover:text-[#111827] hover:shadow-sm"
+            >
               Explore Adventures
             </a>
           </nav>
@@ -253,7 +262,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setBucketDrawerOpen(true)}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#E2DDD3] bg-white px-4 py-2 text-xs font-bold text-[#111827] transition hover:bg-[#FAF8F4] sm:text-sm"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#E2DDD3] bg-white/90 px-4 py-2 text-xs font-semibold text-[#111827] shadow-[0_4px_16px_rgba(15,23,42,0.05)] backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_8px_24px_rgba(15,23,42,0.08)] sm:text-sm"
             >
               <Bookmark className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
               <span>Bucket List</span>
@@ -278,7 +287,7 @@ export function App() {
           className="bg-[#FAF8F4] pb-12 pt-6"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="relative overflow-hidden rounded-3xl border border-[#E7E2D8] bg-[radial-gradient(ellipse_at_60%_48%,#E8F4F8_0%,#CEE6F2_100%)] shadow-[0_8px_30px_rgb(15,23,42,0.06)]">
+            <div className="relative overflow-hidden rounded-3xl border border-white/80 bg-[radial-gradient(ellipse_at_60%_48%,#E8F4F8_0%,#CEE6F2_100%)] shadow-[0_24px_60px_-15px_rgba(15,23,42,0.12)] ring-1 ring-black/[0.04]">
               {/* 3D Canvas Stage */}
               <div className="relative h-[520px] w-full sm:h-[580px] lg:h-[660px]">
                 <IndiaMap3D
@@ -289,7 +298,7 @@ export function App() {
                 />
 
                 {/* Top-left Compact Frosted Glass Hero Overlay Card */}
-                <div className="pointer-events-auto absolute left-4 top-4 z-10 w-fit max-w-[265px] rounded-2xl border border-white/70 bg-white/75 p-3.5 shadow-sm backdrop-blur-md sm:p-4">
+                <div className="pointer-events-auto absolute left-4 top-4 z-10 w-fit max-w-[265px] rounded-2xl border border-white/85 bg-white/78 p-3.5 shadow-[0_16px_40px_rgba(15,23,42,0.09)] ring-1 ring-inset ring-white/60 backdrop-blur-xl sm:p-4">
                   <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-[#0F766E]">
                     8 THRILL HUBS · INTERACTIVE 3D
                   </p>
@@ -306,7 +315,7 @@ export function App() {
                   <div className="flex items-center gap-2">
                     <a
                       href="#thrill-studio"
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#111827] px-3 py-1.5 text-xs font-medium text-white shadow-sm transition hover:bg-[#1F2937]"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#111827] px-3 py-1.5 text-xs font-medium text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#1F2937] hover:shadow-md active:scale-[0.98]"
                     >
                       <Compass className="h-3.5 w-3.5" aria-hidden="true" />
                       3D Dioramas
@@ -314,7 +323,7 @@ export function App() {
                     <button
                       type="button"
                       onClick={handleResetMap}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white/80 px-2.5 py-1.5 text-xs font-medium text-[#111827] transition hover:bg-white"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/90 bg-white/85 px-2.5 py-1.5 text-xs font-medium text-[#111827] transition hover:-translate-y-0.5 hover:bg-white hover:shadow-sm active:scale-[0.98]"
                     >
                       <RotateCcw className="h-3.5 w-3.5 text-[#475569]" aria-hidden="true" />
                       Reset
@@ -328,7 +337,9 @@ export function App() {
                   onClick={() => setMotionPaused((p) => !p)}
                   aria-label={effectivePaused ? 'Resume 3D animations' : 'Pause 3D animations'}
                   title={effectivePaused ? 'Resume 3D animations' : 'Pause 3D animations'}
-                  className="pointer-events-auto absolute right-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-lg border border-white/70 bg-white/75 px-2.5 py-1.5 text-xs font-medium text-slate-700 shadow-sm backdrop-blur-md transition hover:bg-white"
+                  className={`pointer-events-auto absolute right-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-xl border border-white/85 bg-white/78 px-3 py-1.5 text-xs font-medium text-slate-700 shadow-[0_8px_24px_rgba(15,23,42,0.08)] backdrop-blur-xl transition-all hover:-translate-y-0.5 hover:bg-white ${
+                    selectedHub ? 'lg:right-[408px]' : ''
+                  }`}
                 >
                   {effectivePaused ? (
                     <Play className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
@@ -353,12 +364,12 @@ export function App() {
                   </div>
                 )}
 
-                {/* Bottom Frosted White "Fly to Hub" Pill Bar */}
-                <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 px-4 sm:px-6">
-                  <div className="pointer-events-auto flex items-center gap-2 overflow-x-auto rounded-2xl border border-[#E7E2D8] bg-white/95 p-2 shadow-lg backdrop-blur-md">
-                    <span className="hidden shrink-0 items-center gap-1.5 pl-2 text-xs font-semibold text-[#475569] sm:inline-flex">
+                {/* Bottom Floating Glass "Fly to Hub" Dock */}
+                <div className="pointer-events-none absolute inset-x-0 bottom-3.5 z-10 px-4 sm:px-6">
+                  <div className="pointer-events-auto mx-auto flex w-fit max-w-full items-center gap-1.5 overflow-x-auto rounded-2xl border border-white/85 bg-white/82 p-1.5 shadow-[0_14px_38px_rgba(15,23,42,0.10)] ring-1 ring-black/[0.03] backdrop-blur-xl">
+                    <span className="hidden shrink-0 items-center gap-1.5 pl-2.5 pr-1 text-xs font-semibold text-[#475569] sm:inline-flex">
                       <MapPin className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
-                      Fly to Hub:
+                      Fly to Hub
                     </span>
                     {ADVENTURE_HUBS.map((hub) => {
                       const active = hub.id === selectedHubId;
@@ -368,16 +379,16 @@ export function App() {
                           type="button"
                           onClick={() => handleSelectHub(hub)}
                           aria-pressed={active}
-                          className={`group inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                          className={`group inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition ${
                             active
-                              ? 'border border-[#CBE7E2] bg-[#EDF7F5] font-bold text-[#111827] shadow-sm'
-                              : 'border border-transparent bg-transparent text-[#475569] hover:border-slate-200 hover:bg-slate-50 hover:text-[#111827]'
+                              ? 'bg-[#111827] font-semibold text-white shadow-sm'
+                              : 'bg-transparent text-[#475569] hover:bg-white/90 hover:text-[#111827] hover:shadow-sm'
                           }`}
                         >
                           <span
-                            className={`h-2 w-2 rounded-full transition-colors ${
+                            className={`h-1.5 w-1.5 rounded-full transition-colors ${
                               active
-                                ? 'bg-[#0F766E]'
+                                ? 'bg-[#2DD4BF]'
                                 : 'bg-[#94A3B8] group-hover:bg-[#0F766E]'
                             }`}
                           />
@@ -413,7 +424,7 @@ export function App() {
         <section
           id="thrill-studio"
           aria-labelledby="studio-heading"
-          className="border-y border-[#E7E2D8] bg-[#F3EFE8] py-12"
+          className="border-y border-[#E5DFD3] bg-gradient-to-b from-[#F3EFE8] via-[#F5F1EA] to-[#EFEAE0] py-14"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -436,7 +447,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => setDioramaResetTrigger((n) => n + 1)}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#E2DDD3] bg-white px-4 py-2 text-xs font-semibold text-[#111827] transition hover:bg-slate-50"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#E2DDD3] bg-white/90 px-4 py-2 text-xs font-semibold text-[#111827] shadow-sm backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white hover:shadow"
                 >
                   <RotateCcw className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
                   Reset Camera
@@ -444,7 +455,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => setMotionPaused((p) => !p)}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#E2DDD3] bg-white px-4 py-2 text-xs font-semibold text-[#111827] transition hover:bg-slate-50"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#E2DDD3] bg-white/90 px-4 py-2 text-xs font-semibold text-[#111827] shadow-sm backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white hover:shadow"
                 >
                   {effectivePaused ? (
                     <Play className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
@@ -472,10 +483,10 @@ export function App() {
                     role="tab"
                     aria-selected={selected}
                     onClick={() => setActiveDiorama(tab.id)}
-                    className={`flex items-center gap-3 rounded-xl border p-3.5 text-left transition ${
+                    className={`flex items-center gap-3 rounded-2xl border p-3.5 text-left transition-all duration-200 ${
                       selected
-                        ? 'border-[#111827] bg-white shadow-[0_8px_30px_rgb(15,23,42,0.06)]'
-                        : 'border-[#E7E2D8] bg-white text-[#475569] hover:border-[#D6CFC2]'
+                        ? '-translate-y-0.5 border-[#111827]/20 bg-white shadow-[0_16px_38px_rgba(15,23,42,0.09)] ring-1 ring-[#111827]/15'
+                        : 'border-[#E4DED4] bg-white/75 text-[#475569] backdrop-blur-md hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_10px_25px_rgba(15,23,42,0.05)]'
                     }`}
                   >
                     <div
@@ -500,21 +511,21 @@ export function App() {
 
             {/* Diorama Viewport + Telemetry Card */}
             <div className="grid gap-5 lg:grid-cols-12">
-              <div className="relative h-[380px] overflow-hidden rounded-3xl border border-[#E7E2D8] bg-[#E0F2FE] shadow-[0_8px_30px_rgb(15,23,42,0.06)] sm:h-[460px] lg:col-span-8">
+              <div className="relative h-[380px] overflow-hidden rounded-3xl border border-white/80 bg-[#E0F2FE] shadow-[0_24px_55px_-12px_rgba(15,23,42,0.12)] ring-1 ring-black/[0.04] sm:h-[460px] lg:col-span-8">
                 <AdventureDiorama3D
                   activeDiorama={activeDiorama}
                   paused={effectivePaused}
                   cameraResetTrigger={dioramaResetTrigger}
                 />
-                <div className="pointer-events-none absolute bottom-3 left-3 rounded-full border border-[#E7E2D8] bg-white/95 px-3 py-1 text-[11px] font-semibold text-[#475569] shadow-sm backdrop-blur-md">
+                <div className="pointer-events-none absolute bottom-3 left-3 rounded-full border border-white/85 bg-white/82 px-3 py-1 text-[11px] font-medium text-[#475569] shadow-sm backdrop-blur-md">
                   Drag to rotate · Scroll to zoom
                 </div>
               </div>
 
-              <div className="flex flex-col justify-between rounded-3xl border border-[#E7E2D8] bg-white p-6 shadow-[0_8px_30px_rgb(15,23,42,0.06)] lg:col-span-4">
+              <div className="flex flex-col justify-between rounded-3xl border border-[#E4DED4] bg-white/95 p-6 shadow-[0_20px_50px_rgba(15,23,42,0.07)] backdrop-blur-md lg:col-span-4">
                 <div className="space-y-4">
                   <div>
-                    <span className="inline-block rounded-full border border-[#CBE7E2] bg-[#EDF7F5] px-3 py-1 text-xs font-bold text-[#0F766E]">
+                    <span className="inline-block rounded-full border border-[#CBE7E2] bg-[#EDF7F5] px-3 py-1 text-xs font-semibold text-[#0F766E]">
                       {activeDioramaMeta.location}
                     </span>
                     <h3 className="mt-3 font-display text-xl font-semibold tracking-[-0.02em] text-[#111827] sm:text-2xl">
@@ -525,11 +536,11 @@ export function App() {
                     </p>
                   </div>
 
-                  <dl className="space-y-2.5 rounded-2xl border border-[#E7E2D8] bg-[#FAF8F4] p-4">
+                  <dl className="divide-y divide-[#ECE7DF] rounded-2xl border border-[#E7E2D8] bg-[#FAF8F4]/75 px-4 py-1.5">
                     {activeDioramaMeta.telemetry.map((item) => (
-                      <div key={item.label} className="flex items-center justify-between text-xs">
+                      <div key={item.label} className="flex items-center justify-between py-2.5 text-xs">
                         <dt className="font-medium text-[#64748B]">{item.label}</dt>
-                        <dd className="font-mono font-bold text-[#111827]">{item.value}</dd>
+                        <dd className="font-mono font-semibold text-[#111827]">{item.value}</dd>
                       </div>
                     ))}
                   </dl>
@@ -606,12 +617,12 @@ export function App() {
               </button>
             </div>
 
-            {/* Search & Filter Controls */}
-            <search className="mb-8 rounded-2xl border border-[#E7E2D8] bg-[#F3EFE8] p-4">
+            {/* Floating Glass Search & Filter Dock */}
+            <search className="mb-8 rounded-2xl border border-white/85 bg-white/85 p-4 shadow-[0_14px_40px_rgba(15,23,42,0.05)] ring-1 ring-[#E7E2D8]/80 backdrop-blur-xl">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                 {/* Category Pills */}
                 <div
-                  className="flex flex-wrap items-center gap-2"
+                  className="flex flex-wrap items-center gap-1.5"
                   role="group"
                   aria-label="Filter by category"
                 >
@@ -623,10 +634,10 @@ export function App() {
                         type="button"
                         onClick={() => setSelectedCategory(category)}
                         aria-pressed={active}
-                        className={`min-h-[38px] rounded-lg px-4 py-1.5 text-xs font-bold transition ${
+                        className={`min-h-[38px] rounded-xl px-4 py-1.5 text-xs font-semibold transition ${
                           active
                             ? 'bg-[#111827] text-white shadow-sm'
-                            : 'border border-[#E7E2D8] bg-white text-[#475569] hover:border-slate-300 hover:text-[#111827]'
+                            : 'border border-transparent bg-[#FAF8F4]/90 text-[#475569] hover:border-[#E2DDD3] hover:bg-white hover:text-[#111827]'
                         }`}
                       >
                         {category}
@@ -636,7 +647,7 @@ export function App() {
                 </div>
 
                 {/* Search Input, State Filter, Sort */}
-                <div className="grid gap-3 sm:grid-cols-3 lg:w-[560px]">
+                <div className="grid gap-3 sm:grid-cols-[1.25fr_1fr_1fr] lg:w-[600px]">
                   <div className="relative">
                     <label htmlFor="adventure-search" className="visually-hidden">
                       Search adventures by name or location
@@ -650,8 +661,8 @@ export function App() {
                       type="search"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Search Goa, Bungee, Ladakh..."
-                      className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-sm text-[#0F172A] placeholder:text-slate-400"
+                      placeholder="Search Goa, Bungee..."
+                      className="min-h-[42px] w-full rounded-xl border border-[#E2DDD3] bg-[#FAF8F4]/70 pl-9 pr-3 text-sm text-[#0F172A] transition placeholder:text-slate-400 focus:border-[#0F766E] focus:bg-white focus:outline-none"
                     />
                   </div>
 
@@ -668,11 +679,11 @@ export function App() {
                         id="state-filter"
                         value={selectedState}
                         onChange={(e) => setSelectedState(e.target.value)}
-                        className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-sm text-[#0F172A]"
+                        className="min-h-[42px] w-full rounded-xl border border-[#E2DDD3] bg-[#FAF8F4]/70 pl-9 pr-3 text-sm text-[#0F172A] transition focus:border-[#0F766E] focus:bg-white focus:outline-none"
                       >
                         {availableStates.map((st) => (
                           <option key={st} value={st}>
-                            {st === 'All' ? 'All States / Regions' : st}
+                            {st === 'All' ? 'All States' : st}
                           </option>
                         ))}
                       </select>
@@ -691,7 +702,7 @@ export function App() {
                           e.target.value as 'featured' | 'price-asc' | 'price-desc' | 'thrill'
                         )
                       }
-                      className="min-h-[42px] w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-[#0F172A]"
+                      className="min-h-[42px] w-full rounded-xl border border-[#E2DDD3] bg-[#FAF8F4]/70 px-3 text-sm text-[#0F172A] transition focus:border-[#0F766E] focus:bg-white focus:outline-none"
                     >
                       <option value="featured">Sort: Featured</option>
                       <option value="price-asc">Price: Low to High</option>
@@ -746,7 +757,7 @@ export function App() {
         {/* Bucket List Progress Banner */}
         <section className="bg-[#FAF8F4] pb-2 pt-2">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-[#E7E2D8] bg-white p-6 shadow-[0_8px_30px_rgb(15,23,42,0.06)] sm:flex-row sm:items-center sm:p-8">
+            <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-white/85 bg-white/95 p-6 shadow-[0_20px_50px_rgba(15,23,42,0.07)] ring-1 ring-[#E7E2D8]/80 backdrop-blur-md sm:flex-row sm:items-center sm:p-8">
               <div className="max-w-xl flex-1 space-y-2">
                 <p className="text-xs font-semibold uppercase tracking-widest text-[#0F766E]">
                   Live Bucket List Tracker
@@ -759,9 +770,9 @@ export function App() {
                   <strong className="text-[#111827]">{formatINR(bucket.totalBudgetInr)}</strong>{' '}
                   across {bucket.savedCount} saved destination{bucket.savedCount === 1 ? '' : 's'}.
                 </p>
-                <div className="h-2.5 w-full max-w-md overflow-hidden rounded-full bg-slate-200">
+                <div className="h-2.5 w-full max-w-md overflow-hidden rounded-full bg-slate-100 ring-1 ring-inset ring-black/[0.04]">
                   <div
-                    className="h-full rounded-full bg-[#0F766E] transition-all duration-500"
+                    className="h-full rounded-full bg-gradient-to-r from-[#0F766E] to-[#14B8A6] transition-all duration-500"
                     style={{
                       width: `${Math.max(bucket.completionPct, bucket.completedCount > 0 ? 8 : 0)}%`,
                     }}
@@ -772,7 +783,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setBucketDrawerOpen(true)}
-                className="inline-flex min-h-[48px] shrink-0 items-center gap-2 rounded-lg bg-[#111827] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#1F2937] hover:shadow-md"
+                className="inline-flex min-h-[48px] shrink-0 items-center gap-2 rounded-xl bg-[#111827] px-6 py-3 text-sm font-semibold text-white shadow-[0_10px_25px_rgba(17,24,39,0.2)] transition hover:-translate-y-0.5 hover:bg-[#1F2937] hover:shadow-[0_14px_32px_rgba(17,24,39,0.25)] active:scale-[0.98]"
               >
                 <Bookmark className="h-4 w-4" aria-hidden="true" />
                 Open My Bucket List
