@@ -3,9 +3,9 @@ import {
   Bookmark,
   CheckCircle2,
   Circle,
+  Compass,
   MapPin,
   Plus,
-  Sparkles,
   Ticket,
   Trash2,
   X,
@@ -179,7 +179,7 @@ export function BucketListDrawer({
           {items.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center py-10 text-center">
               <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-[#CBE7E2] bg-[#EDF7F5] text-[#0F766E]">
-                <Sparkles className="h-6 w-6" aria-hidden="true" />
+                <Compass className="h-6 w-6" aria-hidden="true" />
               </div>
               <h2 className="font-display text-lg font-bold text-[#111827]">
                 Your Bucket List is Ready

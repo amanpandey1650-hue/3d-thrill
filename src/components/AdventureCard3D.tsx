@@ -173,19 +173,19 @@ export function AdventureCard3D({
             </div>
 
             <div>
-              <p className="mb-1.5 inline-flex items-center gap-1.5 rounded-full bg-[#EDF7F5] px-2.5 py-0.5 text-xs font-semibold text-[#0F766E]">
+              <p className="mb-1.5 flex items-center gap-1 text-xs font-medium text-[#0F766E]">
                 <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>
                   {adventure.location}, {adventure.state}
                 </span>
               </p>
-              <h3 className="font-display text-xl font-bold leading-snug text-[#111827]">
+              <h3 className="font-display text-lg font-semibold leading-snug tracking-[-0.02em] text-[#111827]">
                 {adventure.title}
               </h3>
               <p className="mt-1.5 text-sm leading-relaxed text-[#475569]">{adventure.subtitle}</p>
             </div>
 
-            <dl className="grid grid-cols-2 gap-2.5 rounded-xl border border-[#E7E2D8] bg-[#FAF8F4] p-3 text-xs">
+            <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-[#ECE7DF] pt-3 text-xs">
               <div>
                 <dt className="flex items-center gap-1 text-[#64748B]">
                   <Clock className="h-3.5 w-3.5 text-[#64748B]" aria-hidden="true" />
@@ -204,19 +204,14 @@ export function AdventureCard3D({
           </div>
 
           <div className="mt-5 border-t border-slate-100 pt-4">
-            <div className="mb-3 flex items-baseline justify-between">
-              <div>
-                <span className="block text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
-                  Starting From
-                </span>
-                <span className="font-display text-2xl font-extrabold text-[#111827]">
-                  {formatINR(adventure.priceInr)}
-                </span>
-                <span className="ml-1 text-xs text-[#64748B]">/ person</span>
-              </div>
-              <span className="rounded-full bg-[#EDF7F5] px-2.5 py-0.5 text-xs font-semibold text-[#0F766E]">
-                Instant Pass
+            <div className="mb-3">
+              <span className="block text-[11px] font-medium uppercase tracking-wider text-[#64748B]">
+                Starting from
               </span>
+              <span className="font-display text-xl font-semibold tracking-[-0.02em] text-[#111827]">
+                {formatINR(adventure.priceInr)}
+              </span>
+              <span className="ml-1 text-xs text-[#64748B]">/ person</span>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">

@@ -732,13 +732,63 @@ function ParaglidingDiorama({ paused }: { paused: boolean }) {
 const BUBBLE_COUNT = 95;
 const FISH_COUNT = 16;
 
+const UNDERWATER_SHAFTS = [
+  { pos: [-1.25, 1.55, -0.75] as [number, number, number], tilt: 0.14, topR: 0.24, botR: 1.05, opacity: 0.1 },
+  { pos: [0.85, 1.65, -0.35] as [number, number, number], tilt: -0.16, topR: 0.2, botR: 0.95, opacity: 0.09 },
+  { pos: [-0.15, 1.6, 0.95] as [number, number, number], tilt: 0.09, topR: 0.26, botR: 1.12, opacity: 0.11 },
+  { pos: [1.55, 1.55, 0.85] as [number, number, number], tilt: -0.11, topR: 0.18, botR: 0.88, opacity: 0.085 },
+];
+
 function ScubaDiorama({ paused }: { paused: boolean }) {
   const bubblesRef = useRef<THREE.InstancedMesh>(null);
   const fishesRef = useRef<THREE.Group>(null);
   const diverRef = useRef<THREE.Group>(null);
+  const shaftsRef = useRef<THREE.Group>(null);
+  const surfaceRef = useRef<THREE.Mesh>(null);
   const timeRef = useRef(0);
 
   const dummy = useMemo(() => new THREE.Object3D(), []);
+
+  // Tropical Andaman underwater depth dome (#0EA5C6 sunlit upper water -> #074E73 deep marine blue)
+  const underwaterDomeMaterial = useMemo(() => {
+    return new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      fog: false,
+      uniforms: {
+        uTopColor: { value: new THREE.Color('#0EA5C6') },
+        uMidColor: { value: new THREE.Color('#0A6C94') },
+        uBottomColor: { value: new THREE.Color('#074E73') },
+      },
+      vertexShader: /* glsl */ `
+        varying float vWorldY;
+        void main() {
+          vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+          vWorldY = worldPosition.y;
+          gl_Position = projectionMatrix * viewMatrix * worldPosition;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform vec3 uTopColor;
+        uniform vec3 uMidColor;
+        uniform vec3 uBottomColor;
+        varying float vWorldY;
+        void main() {
+          float upperMix = smoothstep(-0.5, 6.5, vWorldY);
+          float lowerMix = smoothstep(-6.0, 0.5, vWorldY);
+          vec3 col = mix(uBottomColor, uMidColor, lowerMix);
+          col = mix(col, uTopColor, upperMix);
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    });
+  }, []);
+
+  React.useEffect(() => {
+    return () => {
+      underwaterDomeMaterial.dispose();
+    };
+  }, [underwaterDomeMaterial]);
 
   const bubbles = useMemo(
     () =>
@@ -810,39 +860,68 @@ function ScubaDiorama({ paused }: { paused: boolean }) {
       diverRef.current.position.y = 0.55 + Math.sin(t * 1.4) * 0.12;
       diverRef.current.rotation.z = Math.sin(t * 0.9) * 0.06;
     }
+
+    if (shaftsRef.current && !paused) {
+      shaftsRef.current.children.forEach((child, idx) => {
+        const spec = UNDERWATER_SHAFTS[idx];
+        if (!spec) return;
+        child.rotation.z = spec.tilt + Math.sin(t * 0.65 + idx * 1.3) * 0.035;
+      });
+    }
+
+    if (surfaceRef.current && !paused) {
+      surfaceRef.current.rotation.z = t * 0.04;
+      surfaceRef.current.position.y = 4.1 + Math.sin(t * 1.2) * 0.05;
+    }
   });
 
   return (
     <group>
-      {/* Bright Tropical Andaman Turquoise Water */}
-      <color attach="background" args={['#0EA5E9']} />
-      <fogExp2 attach="fog" args={['#06B6D4', 0.068]} />
-      <ambientLight intensity={1.15} color="#FFFFFF" />
-      <directionalLight position={[2, 9, 3]} intensity={1.75} color="#FFFDF7" />
-      <hemisphereLight args={['#E0F2FE', '#0D9488', 0.9]} />
+      {/* Rich Tropical Andaman Underwater Blue + Smooth Depth Fog */}
+      <color attach="background" args={['#0A6C94']} />
+      <fog attach="fog" args={['#0A6C94', 7, 22]} />
+      <mesh material={underwaterDomeMaterial} renderOrder={-5}>
+        <sphereGeometry args={[20, 32, 24]} />
+      </mesh>
 
-      {/* Bright Sunlit Caustic Light Shafts */}
-      {[
-        [-1.1, 1.4, -0.7, 0.12],
-        [0.8, 1.5, -0.4, -0.15],
-        [-0.2, 1.5, 0.9, 0.08],
-      ].map(([x, y, z, tilt], idx) => (
-        <mesh key={idx} position={[x, y, z]} rotation={[0, 0, tilt]}>
-          <coneGeometry args={[1.05, 5.2, 16, 1, true]} />
-          <meshBasicMaterial
-            color="#FFFFFF"
-            transparent
-            opacity={0.14}
-            side={THREE.DoubleSide}
-            depthWrite={false}
-          />
-        </mesh>
-      ))}
+      {/* Cool Submerged Aquatic Lighting */}
+      <ambientLight intensity={0.9} color="#38BDF8" />
+      <hemisphereLight args={['#7DD3FC', '#083344', 1.1]} />
+      <directionalLight position={[2, 9, 3]} intensity={1.5} color="#E0F7FA" />
 
-      {/* Warm Sunlit Sandy Seabed */}
+      {/* Faint Shimmering Water Surface Above the Diver */}
+      <mesh ref={surfaceRef} position={[0, 4.1, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[12, 48]} />
+        <meshBasicMaterial
+          color="#7DD3FC"
+          transparent
+          opacity={0.2}
+          side={THREE.DoubleSide}
+          depthWrite={false}
+        />
+      </mesh>
+
+      {/* Subtle Angled Underwater Sunbeams / Light Shafts */}
+      <group ref={shaftsRef}>
+        {UNDERWATER_SHAFTS.map((shaft, idx) => (
+          <mesh key={idx} position={shaft.pos} rotation={[0, 0, shaft.tilt]}>
+            <cylinderGeometry args={[shaft.topR, shaft.botR, 5.8, 20, 1, true]} />
+            <meshBasicMaterial
+              color="#BAE6FD"
+              transparent
+              opacity={shaft.opacity}
+              blending={THREE.AdditiveBlending}
+              side={THREE.DoubleSide}
+              depthWrite={false}
+            />
+          </mesh>
+        ))}
+      </group>
+
+      {/* Blue-Filtered Wet Submerged Seabed */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.45, 0]}>
-        <circleGeometry args={[7.5, 48]} />
-        <meshStandardMaterial color="#FDE68A" roughness={0.92} />
+        <circleGeometry args={[14, 56]} />
+        <meshStandardMaterial color="#67A7B5" roughness={0.9} metalness={0.02} />
       </mesh>
 
       {/* Coral Reef Formations */}
@@ -896,10 +975,16 @@ function ScubaDiorama({ paused }: { paused: boolean }) {
         </mesh>
       </group>
 
-      {/* Rising Bubbles */}
+      {/* Crisp Rising Oxygen Bubbles */}
       <instancedMesh ref={bubblesRef} args={[undefined, undefined, BUBBLE_COUNT]}>
-        <sphereGeometry args={[1, 8, 8]} />
-        <meshStandardMaterial color="#FFFFFF" transparent opacity={0.75} roughness={0.15} />
+        <sphereGeometry args={[1, 10, 10]} />
+        <meshStandardMaterial
+          color="#E0F7FA"
+          transparent
+          opacity={0.75}
+          roughness={0.1}
+          metalness={0.1}
+        />
       </instancedMesh>
 
       {/* Swimming Reef Fish Schools */}

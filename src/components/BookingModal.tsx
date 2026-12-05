@@ -707,7 +707,7 @@ export function BookingModal({ adventure, onClose, onMarkUnlocked }: BookingModa
                 <div className="flex items-center justify-between bg-[#111827] px-5 py-3 text-white">
                   <div className="flex items-center gap-2 font-display text-sm font-extrabold uppercase tracking-wider">
                     <ShieldCheck className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
-                    BharatThrill 3D · Thrill Pass
+                    Bharat Thrill · Thrill Pass
                   </div>
                   <span className="rounded-full bg-white/15 px-2.5 py-0.5 font-mono text-xs font-bold text-white">
                     {bookingId}

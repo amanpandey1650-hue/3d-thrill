@@ -4,7 +4,6 @@ import {
   Flame,
   MapPin,
   ShieldCheck,
-  Sparkles,
   Ticket,
   X,
 } from 'lucide-react';
@@ -46,7 +45,7 @@ export function ExperiencePreviewPanel({
               {hub.code} · {hub.elevation}
             </span>
           </div>
-          <h2 className="font-display text-xl font-extrabold text-[#111827]">
+          <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-[#111827]">
             {hub.name}, {hub.state}
           </h2>
           <p className="mt-0.5 text-xs text-[#475569]">{hub.tagline}</p>
@@ -112,7 +111,7 @@ export function ExperiencePreviewPanel({
                 <ul className="mt-2.5 space-y-1 text-xs text-[#475569]">
                   {adv.highlights.slice(0, 2).map((h) => (
                     <li key={h} className="flex items-center gap-1.5">
-                      <Sparkles className="h-3 w-3 shrink-0 text-[#0F766E]" aria-hidden="true" />
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#0F766E]" aria-hidden="true" />
                       <span>{h}</span>
                     </li>
                   ))}
@@ -124,7 +123,7 @@ export function ExperiencePreviewPanel({
 
                 <div className="mt-3 flex items-center justify-between border-t border-[#E7E2D8] pt-2.5">
                   <div>
-                    <span className="font-display text-lg font-extrabold text-[#111827]">
+                    <span className="font-display text-lg font-semibold tracking-[-0.02em] text-[#111827]">
                       {formatINR(adv.priceInr)}
                     </span>
                     <span className="ml-1.5 inline-flex items-center gap-0.5 text-[11px] font-semibold text-[#B45309]">

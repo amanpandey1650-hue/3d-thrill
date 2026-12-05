@@ -5,7 +5,6 @@ import {
   Bookmark,
   Compass,
   Filter,
-  Flame,
   MapPin,
   Mountain,
   Pause,
@@ -13,7 +12,6 @@ import {
   RotateCcw,
   Search,
   ShieldCheck,
-  Sparkles,
   Ticket,
   Waves,
   Wind,
@@ -51,27 +49,12 @@ interface DioramaMeta {
 
 const DIORAMA_TABS: readonly DioramaMeta[] = [
   {
-    id: 'bungee',
-    label: 'Bungee Jumping',
-    location: 'Rishikesh · 83m',
-    headline: '83m Cantilever Canyon Bungee Physics',
-    description:
-      'Watch real-time harmonic spring-damper rebound dynamics above the Hall River gorge before stepping onto India’s highest fixed jump deck.',
-    telemetry: [
-      { label: 'Drop Height', value: '83 Meters' },
-      { label: 'Freefall Speed', value: '~95 km/h' },
-      { label: 'Safety Standard', value: 'SANZ Triple-Cord' },
-    ],
-    featuredAdventureId: 'rishikesh-bungee-83m',
-    icon: Mountain,
-  },
-  {
     id: 'rafting',
     label: 'River Rafting',
     location: 'Ganga / Kolad',
-    headline: 'Grade-IV White-Water Rapid Hydrodynamics',
+    headline: 'Ganga Grade-IV White-Water Rapids',
     description:
-      'Explore an undulating 3D wave heightfield with whitewater spray particles and a buoyancy-balanced expedition raft riding the crests.',
+      'Navigate 13 iconic rapids including Roller Coaster and The Wall along a 26 km Himalayan river stretch.',
     telemetry: [
       { label: 'Rapid Class', value: 'Grade III+ / IV' },
       { label: 'Course Span', value: '12 – 26 km' },
@@ -84,9 +67,9 @@ const DIORAMA_TABS: readonly DioramaMeta[] = [
     id: 'paragliding',
     label: 'Paragliding',
     location: 'Bir Billing · 2,400m',
-    headline: 'Dhauladhar Thermal Soaring Flight Path',
+    headline: 'Bir Billing 2,400m Tandem Flight',
     description:
-      'Track a cambered 9-cell tandem glider wing banking cleanly along a figure-eight ridge lift trajectory with wingtip wind trails.',
+      "Launch off Asia's premier paragliding ridge and glide above Kangra's tea gardens with licensed tandem pilots.",
     telemetry: [
       { label: 'Launch ASL', value: '2,400 Meters' },
       { label: 'Glide Ratio', value: '9.5 : 1' },
@@ -99,9 +82,9 @@ const DIORAMA_TABS: readonly DioramaMeta[] = [
     id: 'scuba',
     label: 'Scuba Diving',
     location: 'Havelock · -18m',
-    headline: 'Andaman Reef Caustics & Marine Ecosystem',
+    headline: 'Havelock Island Reef Dive',
     description:
-      'Descend beneath sunlit tropical ocean rays surrounded by branching staghorn corals, rising oxygen bubbles, and schools of reef fish.',
+      'Explore crystal-clear coral gardens 12m–18m beneath Swaraj Dweep with 1-on-1 PADI-certified dive instructors.',
     telemetry: [
       { label: 'Dive Depth', value: '12m – 18m' },
       { label: 'Visibility', value: '25 Meters' },
@@ -109,6 +92,21 @@ const DIORAMA_TABS: readonly DioramaMeta[] = [
     ],
     featuredAdventureId: 'havelock-scuba-diving',
     icon: Anchor,
+  },
+  {
+    id: 'bungee',
+    label: 'Bungee Jumping',
+    location: 'Rishikesh · 83m',
+    headline: 'Rishikesh 83m Canyon Bungee',
+    description:
+      "India's highest fixed cantilever jump platform over the Hall River gorge, run by New Zealand-certified jump masters.",
+    telemetry: [
+      { label: 'Drop Height', value: '83 Meters' },
+      { label: 'Freefall Speed', value: '~95 km/h' },
+      { label: 'Safety Standard', value: 'SANZ Triple-Cord' },
+    ],
+    featuredAdventureId: 'rishikesh-bungee-83m',
+    icon: Mountain,
   },
 ];
 
@@ -121,7 +119,7 @@ export function App() {
   const [selectedHubId, setSelectedHubId] = useState<string | null>(null);
   const [mapResetTrigger, setMapResetTrigger] = useState<number>(0);
 
-  const [activeDiorama, setActiveDiorama] = useState<DioramaType>('bungee');
+  const [activeDiorama, setActiveDiorama] = useState<DioramaType>('rafting');
   const [dioramaResetTrigger, setDioramaResetTrigger] = useState<number>(0);
 
   const [selectedCategory, setSelectedCategory] = useState<'All' | AdventureCategory>('All');
@@ -230,11 +228,11 @@ export function App() {
               <Compass className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
-              <span className="block font-display text-lg font-black tracking-tight text-[#111827]">
-                BharatThrill <span className="text-[#0F766E]">3D</span>
+              <span className="block font-display text-lg font-semibold tracking-[-0.02em] text-[#111827]">
+                Bharat <span className="text-[#0F766E]">Thrill</span>
               </span>
               <span className="block text-[10px] font-semibold uppercase tracking-widest text-[#64748B]">
-                India Bucketlist Studio
+                CURATED ADVENTURES · INDIA
               </span>
             </div>
           </a>
@@ -254,27 +252,12 @@ export function App() {
           <div className="flex items-center gap-2.5">
             <button
               type="button"
-              onClick={() => setMotionPaused((p) => !p)}
-              aria-label={effectivePaused ? 'Resume 3D animations' : 'Pause 3D animations'}
-              title={effectivePaused ? 'Resume 3D animations' : 'Pause 3D animations'}
-              className="hidden min-h-[40px] items-center gap-1.5 rounded-lg border border-[#E2DDD3] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#111827] transition hover:bg-[#FAF8F4] sm:inline-flex"
-            >
-              {effectivePaused ? (
-                <Play className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
-              ) : (
-                <Pause className="h-3.5 w-3.5 text-[#475569]" aria-hidden="true" />
-              )}
-              <span>{effectivePaused ? 'Play 3D' : 'Pause 3D'}</span>
-            </button>
-
-            <button
-              type="button"
               onClick={() => setBucketDrawerOpen(true)}
               className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#E2DDD3] bg-white px-4 py-2 text-xs font-bold text-[#111827] transition hover:bg-[#FAF8F4] sm:text-sm"
             >
               <Bookmark className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
               <span>Bucket List</span>
-              <span className="rounded-md bg-[#111827] px-2 py-0.5 font-mono text-xs font-extrabold text-white">
+              <span className="rounded-md bg-[#111827] px-2 py-0.5 font-mono text-xs font-semibold text-white">
                 {bucket.savedCount}
               </span>
               <span className="hidden border-l border-[#E2DDD3] pl-2 font-mono text-xs font-bold text-[#0F766E] lg:inline">
@@ -305,44 +288,55 @@ export function App() {
                   pausedMotion={effectivePaused}
                 />
 
-                {/* Top-left Frosted White Hero Overlay Card */}
-                <div className="pointer-events-none absolute left-4 right-4 top-4 z-10 flex flex-col gap-2.5 sm:left-5 sm:top-5 lg:max-w-[365px]">
-                  <div className="pointer-events-auto inline-flex w-fit items-center gap-2 rounded-full border border-[#CBE7E2] bg-[#EDF7F5] px-3 py-1 text-[11px] font-bold text-[#0F766E] shadow-sm">
-                    <Sparkles className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
-                    <span>Interactive 3D India · 8 Thrill Hubs</span>
-                  </div>
-
-                  <div className="pointer-events-auto rounded-2xl border border-[#E7E2D8] bg-white p-4 shadow-xl sm:p-5">
-                    <h1
-                      id="hero-title"
-                      className="font-display text-2xl font-black leading-tight tracking-tight text-[#111827] sm:text-3xl"
+                {/* Top-left Compact Frosted Glass Hero Overlay Card */}
+                <div className="pointer-events-auto absolute left-4 top-4 z-10 w-fit max-w-[265px] rounded-2xl border border-white/70 bg-white/75 p-3.5 shadow-sm backdrop-blur-md sm:p-4">
+                  <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-[#0F766E]">
+                    8 THRILL HUBS · INTERACTIVE 3D
+                  </p>
+                  <h1
+                    id="hero-title"
+                    className="font-display text-lg font-semibold leading-snug tracking-[-0.02em] text-[#111827] sm:text-xl"
+                  >
+                    India&apos;s Wildest{' '}
+                    <span className="text-[#0F766E]">Bucket-List</span> in 3D
+                  </h1>
+                  <p className="mb-3 mt-1 text-xs leading-relaxed text-slate-600">
+                    Click any pin to fly in &amp; preview thrills.
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <a
+                      href="#thrill-studio"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#111827] px-3 py-1.5 text-xs font-medium text-white shadow-sm transition hover:bg-[#1F2937]"
                     >
-                      India&apos;s Wildest{' '}
-                      <span className="text-[#0F766E]">Bucket-List Thrills</span> in 3D
-                    </h1>
-                    <p className="mt-2 text-xs leading-relaxed text-[#475569] sm:text-sm">
-                      Orbit across India from Ladakh&apos;s frozen passes to Andaman coral reefs.
-                      Click any beacon to fly the camera and preview thrills.
-                    </p>
-                    <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
-                      <a
-                        href="#thrill-studio"
-                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#111827] px-4 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#1F2937] hover:shadow-md"
-                      >
-                        <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-                        3D Dioramas
-                      </a>
-                      <button
-                        type="button"
-                        onClick={handleResetMap}
-                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-1.5 text-xs font-bold text-[#111827] transition hover:bg-slate-50"
-                      >
-                        <RotateCcw className="h-3.5 w-3.5 text-[#475569]" aria-hidden="true" />
-                        Reset Overview
-                      </button>
-                    </div>
+                      <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+                      3D Dioramas
+                    </a>
+                    <button
+                      type="button"
+                      onClick={handleResetMap}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white/80 px-2.5 py-1.5 text-xs font-medium text-[#111827] transition hover:bg-white"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5 text-[#475569]" aria-hidden="true" />
+                      Reset
+                    </button>
                   </div>
                 </div>
+
+                {/* Top-right Subtle Pause 3D Control inside Map Container */}
+                <button
+                  type="button"
+                  onClick={() => setMotionPaused((p) => !p)}
+                  aria-label={effectivePaused ? 'Resume 3D animations' : 'Pause 3D animations'}
+                  title={effectivePaused ? 'Resume 3D animations' : 'Pause 3D animations'}
+                  className="pointer-events-auto absolute right-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-lg border border-white/70 bg-white/75 px-2.5 py-1.5 text-xs font-medium text-slate-700 shadow-sm backdrop-blur-md transition hover:bg-white"
+                >
+                  {effectivePaused ? (
+                    <Play className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
+                  ) : (
+                    <Pause className="h-3.5 w-3.5 text-slate-600" aria-hidden="true" />
+                  )}
+                  <span>{effectivePaused ? 'Play 3D' : 'Pause 3D'}</span>
+                </button>
 
                 {/* Right-side Frosted White Experience Preview Drawer (Desktop overlay) */}
                 {selectedHub && (
@@ -424,19 +418,17 @@ export function App() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
               <div>
-                <div className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-[#CBE7E2] bg-[#EDF7F5] px-3 py-1 text-xs font-bold text-[#0F766E]">
-                  <Flame className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
-                  Live Procedural 3D Scenes
-                </div>
+                <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0F766E]">
+                  INTERACTIVE 3D PREVIEW
+                </p>
                 <h2
                   id="studio-heading"
-                  className="font-display text-3xl font-black tracking-tight text-[#111827] sm:text-4xl"
+                  className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#111827] sm:text-3xl"
                 >
-                  3D Thrill Preview Studio
+                  Preview the Thrill Before You Go
                 </h2>
                 <p className="mt-1.5 max-w-2xl text-sm text-[#475569]">
-                  Inspect each flagship experience in sunlit interactive 3D before you book. Drag to
-                  orbit and scroll to zoom inside every diorama.
+                  Explore terrain, drop heights, and water conditions in 3D before booking.
                 </p>
               </div>
 
@@ -525,7 +517,7 @@ export function App() {
                     <span className="inline-block rounded-full border border-[#CBE7E2] bg-[#EDF7F5] px-3 py-1 text-xs font-bold text-[#0F766E]">
                       {activeDioramaMeta.location}
                     </span>
-                    <h3 className="mt-3 font-display text-2xl font-extrabold text-[#111827]">
+                    <h3 className="mt-3 font-display text-xl font-semibold tracking-[-0.02em] text-[#111827] sm:text-2xl">
                       {activeDioramaMeta.headline}
                     </h3>
                     <p className="mt-2 text-sm leading-relaxed text-[#475569]">
@@ -551,7 +543,7 @@ export function App() {
                 <div className="mt-5 border-t border-slate-100 pt-4">
                   <div className="mb-3 flex items-baseline justify-between">
                     <span className="text-xs font-semibold text-[#64748B]">Flagship Pass</span>
-                    <span className="font-display text-2xl font-extrabold text-[#111827]">
+                    <span className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#111827]">
                       {formatINR(featuredDioramaAdventure.priceInr)}
                     </span>
                   </div>
@@ -596,7 +588,7 @@ export function App() {
                 </p>
                 <h2
                   id="explorer-heading"
-                  className="mt-1 font-display text-3xl font-black tracking-tight text-[#111827] sm:text-4xl"
+                  className="mt-1 font-display text-2xl font-semibold tracking-[-0.02em] text-[#111827] sm:text-3xl"
                 >
                   Explore Indian Bucket-List Thrills
                 </h2>
@@ -607,7 +599,7 @@ export function App() {
                 onClick={() => setBucketDrawerOpen(true)}
                 className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#E7E2D8] bg-white px-4 py-2 text-xs font-semibold text-[#111827] transition hover:border-[#D6CFC2] hover:bg-[#F3EFE8]"
               >
-                <Sparkles className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
+                <span className="h-2 w-2 rounded-full bg-[#0F766E]" aria-hidden="true" />
                 <span>
                   {bucket.completedCount} of {bucket.totalCatalogCount} Thrills Unlocked
                 </span>
@@ -751,15 +743,15 @@ export function App() {
           </div>
         </section>
 
-        {/* Bucket List Progress Banner (Soft Sand #F3EFE8) */}
-        <section className="border-t border-[#E7E2D8] bg-[#F3EFE8] py-12">
+        {/* Bucket List Progress Banner */}
+        <section className="bg-[#FAF8F4] pb-2 pt-2">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-[#E7E2D8] bg-white p-6 shadow-[0_8px_30px_rgb(15,23,42,0.06)] sm:flex-row sm:items-center sm:p-8">
               <div className="max-w-xl flex-1 space-y-2">
-                <p className="text-xs font-bold uppercase tracking-widest text-[#0F766E]">
+                <p className="text-xs font-semibold uppercase tracking-widest text-[#0F766E]">
                   Live Bucket List Tracker
                 </p>
-                <h2 className="font-display text-2xl font-black text-[#111827]">
+                <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-[#111827] sm:text-2xl">
                   {bucket.completedCount} of {bucket.totalCatalogCount} Indian Thrills Unlocked
                 </h2>
                 <p className="text-sm text-[#475569]">
@@ -790,27 +782,38 @@ export function App() {
         </section>
       </main>
 
-      <footer className="border-t border-[#E7E2D8] bg-[#FAF8F4] py-8">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 text-xs text-[#64748B] sm:flex-row sm:items-center sm:px-6 lg:px-8">
+      <footer className="mt-16 border-t border-[#E4DED4] bg-[#F3EFE8] py-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-5 px-4 text-xs text-[#64748B] sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <div>
-            <p className="font-display text-sm font-bold text-[#111827]">
-              BharatThrill <span className="text-[#0F766E]">3D</span>
+            <p className="font-display text-sm font-semibold tracking-[-0.02em] text-[#111827]">
+              Bharat <span className="text-[#0F766E]">Thrill</span>
             </p>
-            <p className="mt-0.5 text-[#475569]">
-              Procedural 3D Adventure & Bucket-List Planner across India · SANZ, IRF, APPI & PADI
-              certified partner guides.
+            <p className="mt-1 text-[#475569]">
+              Verified adventure operators across 8 Indian states · Transparent INR pricing
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-4 font-semibold">
-            <a href="#india-map" className="text-[#475569] hover:text-[#0F766E]">
-              3D India Map
-            </a>
-            <a href="#thrill-studio" className="text-[#475569] hover:text-[#0F766E]">
-              3D Studio
-            </a>
-            <a href="#explorer" className="text-[#475569] hover:text-[#0F766E]">
-              All Thrills
-            </a>
+          <div className="flex flex-col items-start gap-2 sm:items-end">
+            <span className="text-[11px] font-medium tracking-wide text-[#64748B]">
+              ATOAI · SANZ · PADI Partner Network
+            </span>
+            <nav aria-label="Footer" className="flex flex-wrap items-center gap-4 font-medium">
+              <a href="#india-map" className="text-[#475569] transition hover:text-[#0F766E]">
+                3D Map
+              </a>
+              <a href="#thrill-studio" className="text-[#475569] transition hover:text-[#0F766E]">
+                3D Previews
+              </a>
+              <a href="#explorer" className="text-[#475569] transition hover:text-[#0F766E]">
+                Explore
+              </a>
+              <button
+                type="button"
+                onClick={() => setBucketDrawerOpen(true)}
+                className="text-[#475569] transition hover:text-[#0F766E]"
+              >
+                Bucket List
+              </button>
+            </nav>
           </div>
         </div>
       </footer>
