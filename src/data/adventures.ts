@@ -1,0 +1,515 @@
+export type AdventureCategory = 'Air' | 'Water' | 'Land' | 'Snow' | 'Extreme';
+export type DioramaType = 'bungee' | 'rafting' | 'paragliding' | 'scuba';
+export type CardAccentTone = 'orange' | 'teal';
+
+export interface HubLocation {
+  id: string;
+  name: string;
+  state: string;
+  code: string;
+  tagline: string;
+  coordinates: {
+    lat: number;
+    lng: number;
+  };
+  accentColor: string;
+  elevation: string;
+  cameraZoomOffset: [number, number, number];
+}
+
+export interface Adventure {
+  id: string;
+  hubId: string;
+  dioramaType: DioramaType;
+  title: string;
+  subtitle: string;
+  location: string;
+  state: string;
+  hubCode: string;
+  category: AdventureCategory;
+  thrillRating: 1 | 2 | 3 | 4 | 5;
+  duration: string;
+  bestSeason: string;
+  elevationOrDepth: string;
+  priceInr: number;
+  accentTone: CardAccentTone;
+  imageUrl: string;
+  imageAlt: string;
+  safetyNotes: string[];
+  highlights: string[];
+  coordinates: {
+    lat: number;
+    lng: number;
+  };
+}
+
+export const ADVENTURE_HUBS: readonly HubLocation[] = [
+  {
+    id: 'rishikesh',
+    name: 'Rishikesh',
+    state: 'Uttarakhand',
+    code: 'RSK',
+    tagline: "India's Bungee & White-Water Capital",
+    coordinates: { lat: 30.0869, lng: 78.2676 },
+    accentColor: '#EA580C',
+    elevation: '372 m · Ganga Gorge',
+    cameraZoomOffset: [0.4, 3.1, 3.5],
+  },
+  {
+    id: 'bir-billing',
+    name: 'Bir Billing',
+    state: 'Himachal Pradesh',
+    code: 'BIR',
+    tagline: "World's 2nd Highest Paragliding Take-off",
+    coordinates: { lat: 32.0434, lng: 76.7161 },
+    accentColor: '#EA580C',
+    elevation: '2,400 m · Dhauladhar Range',
+    cameraZoomOffset: [-0.3, 3.0, 3.4],
+  },
+  {
+    id: 'havelock',
+    name: 'Havelock Island',
+    state: 'Andaman & Nicobar',
+    code: 'HVK',
+    tagline: 'Emerald Reefs, Scuba & Sea Walk',
+    coordinates: { lat: 11.9761, lng: 92.9876 },
+    accentColor: '#EA580C',
+    elevation: '-18 m · Andaman Sea',
+    cameraZoomOffset: [0.6, 3.2, 3.5],
+  },
+  {
+    id: 'ladakh',
+    name: 'Ladakh',
+    state: 'Ladakh (J&K)',
+    code: 'IXL',
+    tagline: 'Chadar Frozen River Trek & Khardung La',
+    coordinates: { lat: 34.1526, lng: 77.5771 },
+    accentColor: '#EA580C',
+    elevation: '5,359 m · Trans-Himalaya',
+    cameraZoomOffset: [0.2, 3.2, 3.7],
+  },
+  {
+    id: 'goa',
+    name: 'Goa',
+    state: 'Goa',
+    code: 'GOI',
+    tagline: 'Coastal Bungee, Flyboarding & Kayaking',
+    coordinates: { lat: 15.4909, lng: 73.8278 },
+    accentColor: '#EA580C',
+    elevation: 'Sea Level · Arabian Coast',
+    cameraZoomOffset: [-0.4, 2.9, 3.4],
+  },
+  {
+    id: 'kolad',
+    name: 'Kolad / Lonavala',
+    state: 'Maharashtra',
+    code: 'KLD',
+    tagline: 'Kundalika White-Water & Sahyadri Valley',
+    coordinates: { lat: 18.4357, lng: 73.2377 },
+    accentColor: '#EA580C',
+    elevation: '620 m · Sahyadri Ghats',
+    cameraZoomOffset: [-0.3, 2.9, 3.3],
+  },
+  {
+    id: 'meghalaya',
+    name: 'Meghalaya',
+    state: 'Meghalaya',
+    code: 'SHL',
+    tagline: 'Dawki Crystal Kayaking & Limestone Caves',
+    coordinates: { lat: 25.2702, lng: 91.7323 },
+    accentColor: '#EA580C',
+    elevation: '1,484 m · Khasi Hills',
+    cameraZoomOffset: [0.6, 3.0, 3.4],
+  },
+  {
+    id: 'gulmarg',
+    name: 'Gulmarg',
+    state: 'Kashmir',
+    code: 'GUL',
+    tagline: 'Apharwat Gondola Skiing & Powder Runs',
+    coordinates: { lat: 34.0484, lng: 74.3805 },
+    accentColor: '#EA580C',
+    elevation: '3,980 m · Pir Panjal',
+    cameraZoomOffset: [-0.5, 3.1, 3.5],
+  },
+];
+
+export const ADVENTURES: readonly Adventure[] = [
+  {
+    id: 'rishikesh-bungee-83m',
+    hubId: 'rishikesh',
+    dioramaType: 'bungee',
+    title: '83m Himalayan Canyon Bungee',
+    subtitle: "Leap off India's highest fixed cantilever platform over the Hall River",
+    location: 'Mohanchatti, Rishikesh',
+    state: 'Uttarakhand',
+    hubCode: 'RSK',
+    category: 'Extreme',
+    thrillRating: 5,
+    duration: '2 Hours (Incl. Briefing)',
+    bestSeason: 'Oct – Jun',
+    elevationOrDepth: '83m Vertical Drop',
+    priceInr: 3700,
+    accentTone: 'orange',
+    imageUrl: '/images/adventures/rishikesh-bungee.jpg',
+    imageAlt: 'High-altitude canyon bungee jump bridge spanning a lush green valley gorge in daylight',
+    safetyNotes: [
+      'SANZ-certified New Zealand jump masters & triple-redundancy harness',
+      'Weight eligibility: 40 kg – 110 kg; minimum age 14 years',
+      'Automated cord lifecycle tracking with post-jump Dare-to-Jump badge',
+    ],
+    highlights: [
+      '83m cantilever cliff launchpad',
+      'Mid-air rebound over turquoise gorge',
+      'Guided canyon hike-back recovery',
+    ],
+    coordinates: { lat: 30.0869, lng: 78.2676 },
+  },
+  {
+    id: 'rishikesh-ganga-rafting',
+    hubId: 'rishikesh',
+    dioramaType: 'rafting',
+    title: 'Grade-IV Ganga White-Water Rafting',
+    subtitle: 'Conquer Roller Coaster, Golf Course & The Wall rapids across 26 km',
+    location: 'Shivpuri to NIM Beach, Rishikesh',
+    state: 'Uttarakhand',
+    hubCode: 'RSK',
+    category: 'Water',
+    thrillRating: 4,
+    duration: '3.5 Hours',
+    bestSeason: 'Sep – Jun',
+    elevationOrDepth: '26 km · 13 Rapids',
+    priceInr: 2500,
+    accentTone: 'teal',
+    imageUrl: '/images/adventures/ganga-rafting.jpg',
+    imageAlt: 'Yellow inflatable river raft navigating turquoise-white Ganga rapids in Rishikesh',
+    safetyNotes: [
+      'IRF-certified river guides + dedicated safety kayaker escort',
+      'High-buoyancy 140N PFD life jackets & impact helmets mandatory',
+      'Non-swimmers welcome with compulsory front-row safety briefing',
+    ],
+    highlights: [
+      'Grade III+ & IV Himalayan rapids',
+      '20 ft cliff-jump stop mid-expedition',
+      'Hot Maggi & chai riverside halt',
+    ],
+    coordinates: { lat: 30.0869, lng: 78.2676 },
+  },
+  {
+    id: 'bir-billing-paragliding',
+    hubId: 'bir-billing',
+    dioramaType: 'paragliding',
+    title: 'Bir Billing Tandem Paragliding',
+    subtitle: 'Soar at 2,400m above emerald Kangra tea gardens on thermal updrafts',
+    location: 'Billing Take-off to Bir Landing',
+    state: 'Himachal Pradesh',
+    hubCode: 'BIR',
+    category: 'Air',
+    thrillRating: 5,
+    duration: '25 – 35 Min Flight',
+    bestSeason: 'Mar – Jun & Oct – Nov',
+    elevationOrDepth: '2,400m ASL Launch',
+    priceInr: 3000,
+    accentTone: 'orange',
+    imageUrl: '/images/adventures/bir-paragliding.jpg',
+    imageAlt: 'Paragliders soaring above misty green Himalayan ridges at Bir Billing in daylight',
+    safetyNotes: [
+      'APPI / FAI-licensed tandem pilots with reserve parachutes',
+      'Real-time wind-speed telemetry cleared before every launch',
+      '4x4 gypsy transfer from Bir Tibetan Colony to Billing launchpad',
+    ],
+    highlights: [
+      '360° Dhauladhar snowline panorama',
+      'Optional wingover & spiral acro maneuvers',
+      'Sunset landing at Bir Chougan field',
+    ],
+    coordinates: { lat: 32.0434, lng: 76.7161 },
+  },
+  {
+    id: 'havelock-scuba-diving',
+    hubId: 'havelock',
+    dioramaType: 'scuba',
+    title: 'Havelock Reef Scuba & Sea Walk',
+    subtitle: 'Dive into Nemo Reef & The Wall alongside parrotfish and coral gardens',
+    location: 'Swaraj Dweep (Havelock)',
+    state: 'Andaman & Nicobar',
+    hubCode: 'HVK',
+    category: 'Water',
+    thrillRating: 4,
+    duration: '2.5 Hours (45m Dive)',
+    bestSeason: 'Nov – May',
+    elevationOrDepth: '12m – 18m Depth',
+    priceInr: 4500,
+    accentTone: 'teal',
+    imageUrl: '/images/adventures/havelock-scuba.jpg',
+    imageAlt: 'Bright turquoise coral reef underwater in the Andaman Islands with sunlit ocean surface',
+    safetyNotes: [
+      '1:1 PADI / SSI certified dive instructor ratio throughout dive',
+      'Shallow confined-water skills & buoyancy check before reef descent',
+      'Zero swimming skills needed for Discover Scuba & Sea Walk',
+    ],
+    highlights: [
+      '25m crystal Andaman visibility',
+      'Staghorn coral & sea turtle sightings',
+      'Complimentary underwater photo & reel',
+    ],
+    coordinates: { lat: 11.9761, lng: 92.9876 },
+  },
+  {
+    id: 'ladakh-chadar-trek',
+    hubId: 'ladakh',
+    dioramaType: 'rafting',
+    title: 'Chadar Frozen Zanskar Expedition',
+    subtitle: 'Walk over a shimmering sheet of frozen river ice deep inside Zanskar Gorge',
+    location: 'Leh to Nerak Frozen Waterfall',
+    state: 'Ladakh (J&K)',
+    hubCode: 'IXL',
+    category: 'Snow',
+    thrillRating: 5,
+    duration: '8 Days / 7 Nights',
+    bestSeason: 'Jan – Feb',
+    elevationOrDepth: '3,850m · -25°C',
+    priceInr: 18500,
+    accentTone: 'teal',
+    imageUrl: '/images/adventures/ladakh-chadar.jpg',
+    imageAlt: 'Frozen pale-blue Zanskar river curving through steep Ladakh canyon walls in winter daylight',
+    safetyNotes: [
+      'Mandatory 48-hour Leh acclimatization & SpO2 medical clearance',
+      'NIM-certified high-altitude leaders & portable Gamow chamber',
+      'Sub-zero -30°C sleeping bags, microspikes & insulated gumboots provided',
+    ],
+    highlights: [
+      'Frozen Nerak ice waterfall amphitheatre',
+      'Cave & riverbank winter camps under clear skies',
+      '100 km across frozen Zanskar River sheet',
+    ],
+    coordinates: { lat: 34.1526, lng: 77.5771 },
+  },
+  {
+    id: 'ladakh-khardungla-biking',
+    hubId: 'ladakh',
+    dioramaType: 'paragliding',
+    title: 'Khardung La Himalayan Moto Ride',
+    subtitle: 'Throttle across high-altitude passes, Pangong shores & Nubra sand dunes',
+    location: 'Leh – Khardung La – Nubra',
+    state: 'Ladakh (J&K)',
+    hubCode: 'IXL',
+    category: 'Land',
+    thrillRating: 4,
+    duration: '6 Days / 5 Nights',
+    bestSeason: 'May – Sep',
+    elevationOrDepth: '5,359m Pass Summit',
+    priceInr: 14900,
+    accentTone: 'orange',
+    imageUrl: '/images/adventures/ladakh-biking.jpg',
+    imageAlt: 'Adventure motorcycles riding a smooth high-altitude Ladakh pass road with Himalayan peaks behind',
+    safetyNotes: [
+      'Royal Enfield Himalayan 450 fleet + backup mechanic & oxygen van',
+      'CE-certified riding armor, knee guards & cold-weather balaclavas',
+      'Inner Line Permits & medical oxygen telemetry included',
+    ],
+    highlights: [
+      'Summit Khardung La & Chang La passes',
+      'Double-humped Bactrian camel dunes at Hunder',
+      'Sapphire sunrise camp at Pangong Tso',
+    ],
+    coordinates: { lat: 34.1526, lng: 77.5771 },
+  },
+  {
+    id: 'goa-flyboard-bungee',
+    hubId: 'goa',
+    dioramaType: 'bungee',
+    title: 'Goa Bay Bungee & Jet Flyboarding',
+    subtitle: 'Hover 40 ft above Chapora waters & drop 55m over Mayem Lake',
+    location: 'Mayem Lake & Chapora Bay',
+    state: 'Goa',
+    hubCode: 'GOI',
+    category: 'Extreme',
+    thrillRating: 4,
+    duration: '2 Hours Combo',
+    bestSeason: 'Oct – May',
+    elevationOrDepth: '55m Drop + 12m Hydrojet',
+    priceInr: 3999,
+    accentTone: 'orange',
+    imageUrl: '/images/adventures/goa-bay.jpg',
+    imageAlt: 'Sunlit coastal palms overlooking calm Arabian Sea bay waters in Goa',
+    safetyNotes: [
+      'European-standard hydraulic bungee crane & licensed jet-ski pilots',
+      'Dual buoyancy vest + helmet required for hydro-flyboarding',
+      'Breathalyzer & quick-briefing safety protocol before harness lock',
+    ],
+    highlights: [
+      '55m lakeside bungee plunge at Mayem',
+      '20-min hydro-propelled flyboard hover',
+      'Sunset sea-kayak sprint at Chapora',
+    ],
+    coordinates: { lat: 15.4909, lng: 73.8278 },
+  },
+  {
+    id: 'kolad-kundalika-rafting',
+    hubId: 'kolad',
+    dioramaType: 'rafting',
+    title: 'Kundalika Dam-Release Rafting',
+    subtitle: 'Ride 12 km of monsoon-charged Sahyadri rapids & canyon zip-crossing',
+    location: 'Kolad, Raigad',
+    state: 'Maharashtra',
+    hubCode: 'KLD',
+    category: 'Water',
+    thrillRating: 4,
+    duration: '3 Hours',
+    bestSeason: 'Jun – Feb',
+    elevationOrDepth: '12 km · Grade III+',
+    priceInr: 1850,
+    accentTone: 'teal',
+    imageUrl: '/images/adventures/kolad-rafting.jpg',
+    imageAlt: 'Inflatable whitewater raft riding clear foaming river rapids along lush green banks',
+    safetyNotes: [
+      'Timed morning dam-release waves supervised by certified river marshals',
+      'Static rope & carabiner checks for optional valley-crossing add-on',
+      'Throw-bag rescue drills practiced before launch',
+    ],
+    highlights: [
+      '10 named rapids through emerald Sahyadri forest',
+      'Year-round rapids powered by Bhira dam',
+      'Only 2.5 hours from Mumbai & Pune',
+    ],
+    coordinates: { lat: 18.4357, lng: 73.2377 },
+  },
+  {
+    id: 'meghalaya-dawki-caving',
+    hubId: 'meghalaya',
+    dioramaType: 'scuba',
+    title: 'Dawki Cliff Jump & Limestone Caving',
+    subtitle: 'Kayak on glass-clear Umngot waters & spelunk ancient Mawmluh caverns',
+    location: 'Cherrapunji & Dawki',
+    state: 'Meghalaya',
+    hubCode: 'SHL',
+    category: 'Land',
+    thrillRating: 4,
+    duration: 'Full Day (7 Hours)',
+    bestSeason: 'Oct – Apr',
+    elevationOrDepth: '15m Cliff + 2 km Caves',
+    priceInr: 3400,
+    accentTone: 'teal',
+    imageUrl: '/images/adventures/meghalaya-dawki.jpg',
+    imageAlt: 'Crystal-clear Umngot river and suspension bridge surrounded by green hills in Dawki, Meghalaya',
+    safetyNotes: [
+      'Petzl headlamps, caving helmets & non-slip aqua shoes supplied',
+      'Dedicated local Khasi guides & water-rescue certified spotters',
+      'Depth-checked cliff-jump ledges (5m, 10m & 15m progression)',
+    ],
+    highlights: [
+      'Crystal-clear transparent river kayaking at Shnongpdeng',
+      'Guided subterranean limestone crawl & underground falls',
+      '3-tier cliff jump plunge into emerald pool',
+    ],
+    coordinates: { lat: 25.2702, lng: 91.7323 },
+  },
+  {
+    id: 'gulmarg-gondola-skiing',
+    hubId: 'gulmarg',
+    dioramaType: 'paragliding',
+    title: 'Gulmarg Phase-II Powder Skiing',
+    subtitle: "Carve deep Himalayan powder from Asia's highest 3,980m Gondola ridge",
+    location: 'Apharwat Peak, Gulmarg',
+    state: 'Kashmir',
+    hubCode: 'GUL',
+    category: 'Snow',
+    thrillRating: 5,
+    duration: 'Full Day Session',
+    bestSeason: 'Dec – Mar',
+    elevationOrDepth: '3,980m Alpine Bowl',
+    priceInr: 6800,
+    accentTone: 'orange',
+    imageUrl: '/images/adventures/gulmarg-skiing.jpg',
+    imageAlt: 'Snow-covered mountain slopes and evergreen pine trees at Kongdoori in Gulmarg, Kashmir',
+    safetyNotes: [
+      'IISG-certified ski & snowboard instructors with avalanche transceivers',
+      'Phase-I beginner slope & Phase-II backcountry track options',
+      'Full Rossignol / Burton ski, boot, pole & helmet kit included',
+    ],
+    highlights: [
+      'Gondola Phase II ride to 3,980m Apharwat crest',
+      'World-famous deep Himalayan dry powder runs',
+      'Hot Kashmiri Kahwa slope-side break',
+    ],
+    coordinates: { lat: 34.0484, lng: 74.3805 },
+  },
+  {
+    id: 'meghalaya-nohkalikai-rappel',
+    hubId: 'meghalaya',
+    dioramaType: 'bungee',
+    title: 'Nohkalikai Cliff Rappel & Gorge Trek',
+    subtitle: 'Descend dramatic basalt cliff faces overlooking India’s tallest plunge waterfall',
+    location: 'Sohra (Cherrapunji)',
+    state: 'Meghalaya',
+    hubCode: 'SHL',
+    category: 'Extreme',
+    thrillRating: 4,
+    duration: '5 Hours',
+    bestSeason: 'Oct – Mar',
+    elevationOrDepth: '340m Waterfall Rim',
+    priceInr: 4200,
+    accentTone: 'teal',
+    imageUrl: '/images/adventures/meghalaya-nohkalikai.jpg',
+    imageAlt: 'Nohkalikai waterfall plunging down steep green basalt cliffs into a turquoise pool in Cherrapunji',
+    safetyNotes: [
+      'UIAA-certified dual-rope rappel anchors & Petzl descenders',
+      'Certified Khasi mountaineering instructors & spotter belay',
+      'Weather-cleared cliff ledges with full harness & helmet kit',
+    ],
+    highlights: [
+      'Guided cliff-edge descent beside 340m cascade',
+      'Panoramic Khasi Plateau forest ridge walk',
+      'Turquoise plunge-pool canyon overlook',
+    ],
+    coordinates: { lat: 25.2702, lng: 91.7323 },
+  },
+  {
+    id: 'himachal-spiti-traverse',
+    hubId: 'bir-billing',
+    dioramaType: 'paragliding',
+    title: 'Pin Valley High-Altitude Ridge Trek',
+    subtitle: 'Cross stark trans-Himalayan mountain passes & alpine meadows in Himachal',
+    location: 'Pin Valley & Kangra Divide',
+    state: 'Himachal Pradesh',
+    hubCode: 'BIR',
+    category: 'Land',
+    thrillRating: 4,
+    duration: '4 Days / 3 Nights',
+    bestSeason: 'Jun – Sep',
+    elevationOrDepth: '4,280m Alpine Pass',
+    priceInr: 9800,
+    accentTone: 'orange',
+    imageUrl: '/images/adventures/himachal-spiti.jpg',
+    imageAlt: 'High-altitude Pin Valley mountain corridor with snow-dusted ridges under crisp blue sky in Himachal Pradesh',
+    safetyNotes: [
+      'IMF-certified mountain guides with pulse-oximeter & satellite SOS',
+      'Gradual altitude staging with insulated 4-season alpine tents',
+      'Emergency evacuation jeep support at base trailhead',
+    ],
+    highlights: [
+      'Snow-dusted trans-Himalayan amphitheatre views',
+      'Remote Spiti river valley trail & meadow camps',
+      'Guided glacial moraine ridge ascent',
+    ],
+    coordinates: { lat: 32.0434, lng: 76.7161 },
+  },
+];
+
+export const ALL_CATEGORIES: readonly ('All' | AdventureCategory)[] = [
+  'All',
+  'Air',
+  'Water',
+  'Land',
+  'Snow',
+  'Extreme',
+];
+
+export function formatINR(amount: number): string {
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
