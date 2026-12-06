@@ -41,16 +41,16 @@ export class SceneErrorBoundary extends Component<Props, State> {
       return (
         <div
           role="alert"
-          className="flex h-full w-full flex-col items-center justify-center gap-4 rounded-2xl border border-[#E7E2D8] bg-white p-8 text-center shadow-[0_8px_30px_rgb(15,23,42,0.06)]"
+          className="flex h-full w-full flex-col items-center justify-center gap-4 rounded-2xl border border-white/[0.09] bg-[#18242C] p-8 text-center shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
         >
-          <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#CBE7E2] bg-[#EDF7F5] text-[#0F766E]">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#2DD4BF]/30 bg-[#2DD4BF]/10 text-[#2DD4BF]">
             <AlertTriangle className="h-6 w-6" aria-hidden="true" />
           </div>
           <div className="max-w-md space-y-1.5">
-            <h3 className="font-display text-lg font-bold text-[#111827]">
+            <h3 className="font-display text-lg font-bold text-[#F8FAFC]">
               {this.props.sceneName} 3D View Unavailable
             </h3>
-            <p className="text-sm text-[#475569]">
+            <p className="text-sm text-[#94A3B8]">
               WebGL hardware acceleration encountered a hiccup ({this.state.errorMessage}). You can
               retry the 3D canvas or continue exploring all adventure cards below.
             </p>
@@ -58,7 +58,7 @@ export class SceneErrorBoundary extends Component<Props, State> {
           <button
             type="button"
             onClick={this.handleReset}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#111827] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#1F2937] hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#3572EF] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#2563EB] hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2DD4BF]"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             Reload 3D Viewport
@@ -73,9 +73,9 @@ export class SceneErrorBoundary extends Component<Props, State> {
 
 export function CanvasLoadingFallback({ label }: { label: string }) {
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center gap-3 rounded-2xl bg-[radial-gradient(ellipse_at_center,#E8F4F8_0%,#CEE6F2_100%)] text-[#475569]">
-      <div className="h-10 w-10 animate-spin rounded-full border-2 border-[#94C5D8] border-t-[#0F766E]" />
-      <p className="font-display text-sm font-semibold tracking-wide text-[#111827]">{label}</p>
+    <div className="flex h-full w-full flex-col items-center justify-center gap-3 rounded-2xl bg-[#131E26] text-[#94A3B8]">
+      <div className="h-10 w-10 animate-spin rounded-full border-2 border-[#202F3A] border-t-[#2DD4BF]" />
+      <p className="font-display text-sm font-semibold tracking-wide text-[#F8FAFC]">{label}</p>
     </div>
   );
 }

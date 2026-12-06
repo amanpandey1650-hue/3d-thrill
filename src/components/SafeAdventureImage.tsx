@@ -29,7 +29,7 @@ export function SafeAdventureImage({
       <div
         role="img"
         aria-label={alt}
-        className="flex h-full w-full items-center justify-center bg-gradient-to-br from-slate-100 to-teal-50 text-[#0D9488]"
+        className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#18242C] to-[#131E26] text-[#2DD4BF]"
       >
         <Mountain className="h-7 w-7 opacity-60" aria-hidden="true" />
       </div>

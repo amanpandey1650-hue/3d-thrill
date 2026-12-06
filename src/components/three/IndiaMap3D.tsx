@@ -819,13 +819,13 @@ function HubBeaconPin({ hub, isSelected, paused, onSelect }: HubBeaconPinProps) 
           zIndexRange={[4, 0]}
           style={{ pointerEvents: 'none' }}
         >
-          <div className="whitespace-nowrap rounded-full border border-slate-200 bg-white/95 px-3 py-1 text-[11px] font-bold text-[#0F172A] shadow-lg backdrop-blur-md">
+          <div className="whitespace-nowrap rounded-full border border-white/15 bg-[rgba(15,24,30,0.88)] px-3 py-1 text-[11px] font-bold text-[#F8FAFC] shadow-lg backdrop-blur-md">
             <span
               className="mr-1.5 inline-block h-2 w-2 rounded-full"
               style={{ backgroundColor: pinColor }}
             />
             {hub.name}
-            <span className="ml-1.5 font-mono text-[10px] font-semibold text-[#64748B]">
+            <span className="ml-1.5 font-mono text-[10px] font-semibold text-[#94A3B8]">
               {hub.code}
             </span>
           </div>

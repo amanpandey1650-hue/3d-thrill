@@ -3,10 +3,18 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: light;
-  accent-color: #0f766e;
-  --scrollbar-track: #f3efe8;
-  --scrollbar-thumb: #d6cfc2;
+  color-scheme: dark;
+  accent-color: #3572ef;
+  --bg-page: #0f181e;
+  --bg-section: #131e26;
+  --bg-card: #18242c;
+  --bg-input: #202f3a;
+  --text-primary: #f8fafc;
+  --text-muted: #94a3b8;
+  --accent-blue: #3572ef;
+  --accent-teal: #2dd4bf;
+  --scrollbar-track: #0f181e;
+  --scrollbar-thumb: #273946;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
@@ -26,8 +34,8 @@
 
 html {
   scroll-behavior: smooth;
-  background-color: #faf8f4;
-  color: #0f172a;
+  background-color: #0f181e;
+  color: #f8fafc;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
@@ -49,7 +57,7 @@ html {
   white-space: nowrap !important;
 }
 
-/* Native <dialog> modal scroll containment & daylight frosted backdrop */
+/* Native <dialog> modal scroll containment & dark slate backdrop */
 dialog:modal {
   overscroll-behavior: contain;
 }
@@ -57,8 +65,8 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background: rgba(15, 23, 42, 0.36);
-  backdrop-filter: blur(6px);
+  background: rgba(6, 11, 15, 0.72);
+  backdrop-filter: blur(8px);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -110,6 +118,35 @@ dialog::backdrop {
 }
 
 :where(a:any-link, button, input, select, textarea):focus-visible {
-  outline: 2px solid #0f766e;
+  outline: 2px solid #2dd4bf;
   outline-offset: 2px;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+select.custom-select {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: none;
+}
+
+select.custom-select::-ms-expand {
+  display: none;
+}
+
+select.custom-select::picker-icon {
+  display: none;
+}
+
+select.custom-select option {
+  background-color: #18242c;
+  color: #f8fafc;
 }

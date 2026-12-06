@@ -140,7 +140,7 @@ export function RiverRaftingIntro({ onComplete }: RiverRaftingIntroProps) {
         <button
           type="button"
           onClick={handleSkip}
-          className="fixed right-6 top-5 z-50 rounded-full bg-white/85 px-3 py-1.5 text-xs font-medium text-[#111827] shadow-sm backdrop-blur-sm transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0F766E]"
+          className="fixed right-6 top-5 z-50 rounded-full border border-white/15 bg-[rgba(15,24,30,0.85)] px-3.5 py-1.5 text-xs font-semibold text-[#F8FAFC] shadow-lg backdrop-blur-md transition hover:bg-[#202F3A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2DD4BF]"
         >
           Skip Intro →
         </button>
