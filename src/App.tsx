@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import {
   Anchor,
@@ -32,6 +32,7 @@ import { AdventureCard3D } from './components/AdventureCard3D';
 import { ExperiencePreviewPanel } from './components/ExperiencePreviewPanel';
 import { BucketListDrawer } from './components/BucketListDrawer';
 import { BookingModal } from './components/BookingModal';
+import { CinematicHero } from './components/CinematicHero';
 import { RiverRaftingIntro } from './components/RiverRaftingIntro';
 import { useBucketList } from './hooks/useBucketList';
 import { usePrefersReducedMotion } from './hooks/useReducedMotion';
@@ -115,6 +116,9 @@ export function App() {
   const prefersReducedMotion = usePrefersReducedMotion();
   const [motionPaused, setMotionPaused] = useState<boolean>(false);
   const effectivePaused = prefersReducedMotion || motionPaused;
+
+  const [navScrolled, setNavScrolled] = useState<boolean>(false);
+  const [activeSection, setActiveSection] = useState<'home' | 'india-map' | 'thrill-studio' | 'explorer'>('home');
 
   const [selectedHubId, setSelectedHubId] = useState<string | null>(null);
   const [mapResetTrigger, setMapResetTrigger] = useState<number>(0);
@@ -202,6 +206,51 @@ export function App() {
     }
   };
 
+  const handleHeroExploreHub = (hub: HubLocation) => {
+    setSelectedHubId(hub.id);
+    const el = document.getElementById('india-map');
+    if (el) {
+      el.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    }
+  };
+
+  const handleNavSearchClick = () => {
+    const el = document.getElementById('explorer');
+    if (el) {
+      el.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    }
+    window.setTimeout(
+      () => {
+        document.getElementById('adventure-search')?.focus({ preventScroll: true });
+      },
+      prefersReducedMotion ? 40 : 480
+    );
+  };
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setNavScrolled(window.scrollY >= 40);
+      const probeY = window.scrollY + 140;
+      const explorerEl = document.getElementById('explorer');
+      const studioEl = document.getElementById('thrill-studio');
+      const mapEl = document.getElementById('india-map');
+
+      if (explorerEl && probeY >= explorerEl.offsetTop) {
+        setActiveSection('explorer');
+      } else if (studioEl && probeY >= studioEl.offsetTop) {
+        setActiveSection('thrill-studio');
+      } else if (mapEl && probeY >= mapEl.offsetTop) {
+        setActiveSection('india-map');
+      } else {
+        setActiveSection('home');
+      }
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   return (
     <>
       <AnimatePresence>
@@ -212,64 +261,85 @@ export function App() {
       {/* Skip Link */}
       <a
         href="#main-content"
-        className="visually-hidden fixed left-4 top-4 z-50 rounded-lg bg-[#111827] px-4 py-2 text-sm font-bold text-white shadow-lg"
+        className="visually-hidden fixed left-4 top-4 z-[60] rounded-lg bg-[#24579B] px-4 py-2 text-sm font-bold text-white shadow-lg"
       >
         Skip to main content
       </a>
 
-      {/* Sticky Frosted Glass Editorial Navbar */}
-      <header className="sticky top-0 z-40 border-b border-[#E7E2D8]/80 bg-[#FAF8F4]/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+      {/* Floating Transparent -> Frosted Marine Glass Navbar */}
+      <header
+        className={`fixed left-0 right-0 top-0 z-50 transition-all duration-300 ${
+          navScrolled
+            ? 'border-b border-white/10 bg-[#081520]/85 shadow-[0_10px_30px_rgba(7,19,30,0.35)] backdrop-blur-md'
+            : 'bg-gradient-to-b from-[#07131E]/75 to-transparent'
+        }`}
+      >
+        <div className="mx-auto grid max-w-7xl grid-cols-2 items-center gap-4 px-4 py-3.5 sm:px-6 md:grid-cols-3 lg:px-8">
+          {/* Left: Compact Bharat Thrill Logo Mark + Clean White Wordmark */}
           <a
-            href="#india-map"
-            className="flex items-center gap-2.5 rounded-xl py-1 transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0F766E]"
+            href="#home"
+            className="flex w-fit items-center gap-2.5 rounded-lg py-0.5 text-white transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#111827] text-white shadow-[0_6px_18px_rgba(17,24,39,0.18)]">
-              <Compass className="h-5 w-5" aria-hidden="true" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white backdrop-blur-sm">
+              <Compass className="h-4.5 w-4.5" aria-hidden="true" />
             </div>
-            <div>
-              <span className="block font-display text-lg font-semibold tracking-[-0.02em] text-[#111827]">
-                Bharat <span className="text-[#0F766E]">Thrill</span>
-              </span>
-              <span className="block text-[10px] font-semibold uppercase tracking-widest text-[#64748B]">
-                CURATED ADVENTURES · INDIA
-              </span>
-            </div>
+            <span className="font-display text-base font-semibold tracking-[-0.02em] text-white sm:text-lg">
+              Bharat Thrill
+            </span>
           </a>
 
-          <nav aria-label="Primary" className="hidden items-center gap-1.5 text-sm font-medium md:flex">
-            <a
-              href="#india-map"
-              className="rounded-full px-3.5 py-1.5 text-[#475569] transition hover:bg-white/85 hover:text-[#111827] hover:shadow-sm"
-            >
-              3D India Map
-            </a>
-            <a
-              href="#thrill-studio"
-              className="rounded-full px-3.5 py-1.5 text-[#475569] transition hover:bg-white/85 hover:text-[#111827] hover:shadow-sm"
-            >
-              3D Thrill Studio
-            </a>
-            <a
-              href="#explorer"
-              className="rounded-full px-3.5 py-1.5 text-[#475569] transition hover:bg-white/85 hover:text-[#111827] hover:shadow-sm"
-            >
-              Explore Adventures
-            </a>
+          {/* Center: Minimal Navigation Links with Crisp Active Bottom Indicator */}
+          <nav aria-label="Primary" className="hidden items-center justify-center gap-7 md:flex">
+            {[
+              { id: 'home' as const, href: '#home', label: 'Home' },
+              { id: 'india-map' as const, href: '#india-map', label: '3D India Map' },
+              { id: 'thrill-studio' as const, href: '#thrill-studio', label: '3D Previews' },
+              { id: 'explorer' as const, href: '#explorer', label: 'Destinations' },
+            ].map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  className={`relative whitespace-nowrap py-1.5 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${
+                    isActive ? 'text-white' : 'text-white/80 hover:text-white'
+                  }`}
+                >
+                  {item.label}
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-white"
+                    />
+                  )}
+                </a>
+              );
+            })}
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          {/* Right: Circular White Search Icon + Clean Bucket List Trigger */}
+          <div className="flex items-center justify-end gap-3">
+            <button
+              type="button"
+              onClick={handleNavSearchClick}
+              aria-label="Search destinations"
+              title="Search destinations"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#0B1926] shadow-md transition hover:scale-105 hover:bg-white/95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              <Search className="h-4 w-4" aria-hidden="true" />
+            </button>
+
             <button
               type="button"
               onClick={() => setBucketDrawerOpen(true)}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#E2DDD3] bg-white/90 px-4 py-2 text-xs font-semibold text-[#111827] shadow-[0_4px_16px_rgba(15,23,42,0.05)] backdrop-blur-md transition hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_8px_24px_rgba(15,23,42,0.08)] sm:text-sm"
+              className="inline-flex min-h-[36px] items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-medium text-white/90 backdrop-blur-sm transition hover:bg-white/20 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white sm:text-sm"
             >
-              <Bookmark className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
-              <span>Bucket List</span>
-              <span className="rounded-md bg-[#111827] px-2 py-0.5 font-mono text-xs font-semibold text-white">
+              <Bookmark className="h-3.5 w-3.5 text-white" aria-hidden="true" />
+              <span className="hidden sm:inline">Bucket List</span>
+              <span className="rounded bg-[#24579B] px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-white">
                 {bucket.savedCount}
               </span>
-              <span className="hidden border-l border-[#E2DDD3] pl-2 font-mono text-xs font-bold text-[#0F766E] lg:inline">
+              <span className="hidden border-l border-white/20 pl-2 font-mono text-xs font-semibold tabular-nums text-white lg:inline">
                 {formatINR(bucket.totalBudgetInr)}
               </span>
             </button>
@@ -279,15 +349,43 @@ export function App() {
 
       <main id="main-content" className="relative z-10">
         {/* ---------------------------------------------------------------- */}
-        {/* HERO SECTION: OCEAN MIST 3D MAP OF INDIA (WARM LIMESTONE PAGE)   */}
+        {/* SECTION 1: FULL-BLEED CINEMATIC EXPEDITION HERO (100VH)           */}
+        {/* ---------------------------------------------------------------- */}
+        <CinematicHero
+          isSaved={bucket.isSaved}
+          onToggleSave={bucket.toggleSave}
+          onExploreHub={handleHeroExploreHub}
+          onPreview3D={handleExplore3D}
+        />
+
+        {/* ---------------------------------------------------------------- */}
+        {/* SECTION 2: SUNLIT 3D EXPEDITION MAP OF INDIA                     */}
         {/* ---------------------------------------------------------------- */}
         <section
           id="india-map"
-          aria-labelledby="hero-title"
-          className="bg-[#FAF8F4] pb-12 pt-6"
+          aria-labelledby="map-section-title"
+          className="bg-gradient-to-b from-[#07141F] via-[#0B1F2E] via-35% to-[#FAF8F4] pb-12 pt-10"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="relative overflow-hidden rounded-3xl border border-white/80 bg-[radial-gradient(ellipse_at_60%_48%,#E8F4F8_0%,#CEE6F2_100%)] shadow-[0_24px_60px_-15px_rgba(15,23,42,0.12)] ring-1 ring-black/[0.04]">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h2
+                  id="map-section-title"
+                  className="font-display text-2xl font-semibold tracking-[-0.02em] text-white sm:text-3xl"
+                >
+                  Interactive 3D Expedition Map
+                </h2>
+                <p className="mt-1 text-sm text-white/75">
+                  Orbit across India from Ladakh&apos;s frozen passes to Andaman coral reefs and fly
+                  straight to any beacon.
+                </p>
+              </div>
+              <span className="rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-white/85 backdrop-blur-sm">
+                8 Verified Thrill Hubs · Live Sunlit Ocean
+              </span>
+            </div>
+
+            <div className="relative overflow-hidden rounded-3xl border border-white/80 bg-[radial-gradient(ellipse_at_60%_48%,#E8F4F8_0%,#CEE6F2_100%)] shadow-[0_24px_60px_-15px_rgba(7,20,31,0.45)] ring-1 ring-black/[0.04]">
               {/* 3D Canvas Stage */}
               <div className="relative h-[520px] w-full sm:h-[580px] lg:h-[660px]">
                 <IndiaMap3D
@@ -297,25 +395,22 @@ export function App() {
                   pausedMotion={effectivePaused}
                 />
 
-                {/* Top-left Compact Frosted Glass Hero Overlay Card */}
+                {/* Top-left Compact Frosted Glass Map Guide Overlay */}
                 <div className="pointer-events-auto absolute left-4 top-4 z-10 w-fit max-w-[265px] rounded-2xl border border-white/85 bg-white/78 p-3.5 shadow-[0_16px_40px_rgba(15,23,42,0.09)] ring-1 ring-inset ring-white/60 backdrop-blur-xl sm:p-4">
                   <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-[#0F766E]">
                     8 THRILL HUBS · INTERACTIVE 3D
                   </p>
-                  <h1
-                    id="hero-title"
-                    className="font-display text-lg font-semibold leading-snug tracking-[-0.02em] text-[#111827] sm:text-xl"
-                  >
+                  <h3 className="font-display text-lg font-semibold leading-snug tracking-[-0.02em] text-[#111827] sm:text-xl">
                     India&apos;s Wildest{' '}
                     <span className="text-[#0F766E]">Bucket-List</span> in 3D
-                  </h1>
+                  </h3>
                   <p className="mb-3 mt-1 text-xs leading-relaxed text-slate-600">
                     Click any pin to fly in &amp; preview thrills.
                   </p>
                   <div className="flex items-center gap-2">
                     <a
                       href="#thrill-studio"
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#111827] px-3 py-1.5 text-xs font-medium text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#1F2937] hover:shadow-md active:scale-[0.98]"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#24579B] px-3 py-1.5 text-xs font-medium text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#1D4780] hover:shadow-md active:scale-[0.98]"
                     >
                       <Compass className="h-3.5 w-3.5" aria-hidden="true" />
                       3D Dioramas
