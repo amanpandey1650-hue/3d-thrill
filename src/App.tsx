@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import {
   Anchor,
+  ArrowUpRight,
   Bookmark,
   ChevronDown,
   Compass,
@@ -16,6 +17,7 @@ import {
   Ticket,
   Waves,
   Wind,
+  X,
 } from 'lucide-react';
 import {
   ADVENTURES,
@@ -30,7 +32,6 @@ import {
 import { IndiaMap3D } from './components/three/IndiaMap3D';
 import { AdventureDiorama3D } from './components/three/AdventureDiorama3D';
 import { AdventureCard3D } from './components/AdventureCard3D';
-import { ExperiencePreviewPanel } from './components/ExperiencePreviewPanel';
 import { BucketListDrawer } from './components/BucketListDrawer';
 import { BookingModal } from './components/BookingModal';
 import { CinematicHero } from './components/CinematicHero';
@@ -128,7 +129,7 @@ export function App() {
   const effectivePaused = prefersReducedMotion || motionPaused;
 
   const [navScrolled, setNavScrolled] = useState<boolean>(false);
-  const [activeSection, setActiveSection] = useState<'home' | 'india-map' | 'thrill-studio' | 'explorer'>('home');
+  const [activeSection, setActiveSection] = useState<'home' | 'india-map' | 'explorer' | 'thrill-studio'>('home');
   const [heroSlideIndex, setHeroSlideIndex] = useState<number>(0);
   const [selectedDetailId, setSelectedDetailId] = useState<string | null>(parseDetailIdFromHash);
   const savedScrollYRef = useRef<number>(0);
@@ -162,10 +163,19 @@ export function App() {
     [selectedHubId]
   );
 
-  const selectedHubAdventures = useMemo(
-    () => (selectedHub ? ADVENTURES.filter((a) => a.hubId === selectedHub.id) : []),
-    [selectedHub]
-  );
+  const leadAdventureByHubId = useMemo(() => {
+    const map = new Map<string, Adventure>();
+    for (const adv of ADVENTURES) {
+      if (!map.has(adv.hubId)) {
+        map.set(adv.hubId, adv);
+      }
+    }
+    return map;
+  }, []);
+
+  const selectedLeadAdventure = selectedHub
+    ? leadAdventureByHubId.get(selectedHub.id) ?? null
+    : null;
 
   const availableStates = useMemo(() => {
     const unique = Array.from(new Set(ADVENTURES.map((a) => a.state)));
@@ -268,11 +278,17 @@ export function App() {
 
   const handleNavAnchorClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
-    sectionId: 'home' | 'india-map' | 'thrill-studio' | 'explorer'
+    sectionId: 'home' | 'india-map' | 'explorer' | 'thrill-studio'
   ) => {
+    e.preventDefault();
+    setActiveSection(sectionId);
     if (selectedDetailId) {
-      e.preventDefault();
       handleCloseDetail(sectionId);
+      return;
+    }
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
     }
   };
 
@@ -325,27 +341,38 @@ export function App() {
       setActiveSection('explorer');
       return;
     }
+    const observedSections = ['home', 'india-map', 'explorer', 'thrill-studio'] as const;
+
     const handleScroll = () => {
       setNavScrolled(window.scrollY >= 40);
-      const probeY = window.scrollY + 140;
-      const explorerEl = document.getElementById('explorer');
-      const studioEl = document.getElementById('thrill-studio');
-      const mapEl = document.getElementById('india-map');
 
-      if (explorerEl && probeY >= explorerEl.offsetTop) {
-        setActiveSection('explorer');
-      } else if (studioEl && probeY >= studioEl.offsetTop) {
+      const atPageBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+      if (atPageBottom) {
         setActiveSection('thrill-studio');
-      } else if (mapEl && probeY >= mapEl.offsetTop) {
-        setActiveSection('india-map');
-      } else {
-        setActiveSection('home');
+        return;
       }
+
+      const navOffsetPx = 140;
+      let currentSection: (typeof observedSections)[number] = 'home';
+
+      for (const sectionId of observedSections) {
+        const el = document.getElementById(sectionId);
+        if (el && el.getBoundingClientRect().top <= navOffsetPx) {
+          currentSection = sectionId;
+        }
+      }
+
+      setActiveSection(currentSection);
     };
 
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('resize', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
   }, [selectedDetailId]);
 
   return (
@@ -391,8 +418,8 @@ export function App() {
             {[
               { id: 'home' as const, href: '#home', label: 'Home' },
               { id: 'india-map' as const, href: '#india-map', label: '3D India Map' },
-              { id: 'thrill-studio' as const, href: '#thrill-studio', label: '3D Previews' },
               { id: 'explorer' as const, href: '#explorer', label: 'Destinations' },
+              { id: 'thrill-studio' as const, href: '#thrill-studio', label: '3D Previews' },
             ].map((item) => {
               const isActive = activeSection === item.id;
               return (
@@ -480,80 +507,48 @@ export function App() {
         <section
           id="india-map"
           aria-labelledby="map-section-title"
-          className="border-t border-white/[0.06] bg-[#0F181E] pb-14 pt-12"
+          className="scroll-mt-20 border-t border-white/[0.06] bg-[#0F181E] py-14"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#2DD4BF]">
-                  INTERACTIVE TOPOGRAPHY
+                <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#2DD4BF]">
+                  8 THRILL HUBS · INTERACTIVE 3D
                 </p>
                 <h2
                   id="map-section-title"
                   className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#F8FAFC] sm:text-3xl"
                 >
-                  Interactive 3D Expedition Map
+                  India&apos;s Wildest Bucket-List in 3D
                 </h2>
-                <p className="mt-1 text-sm text-[#94A3B8]">
-                  Orbit across India from Ladakh&apos;s frozen passes to Andaman coral reefs and fly
-                  straight to any beacon.
+                <p className="mt-1.5 max-w-2xl text-sm text-[#94A3B8]">
+                  Click any pin or hub to fly in &amp; preview thrills.
                 </p>
               </div>
-              <span className="rounded-lg border border-white/[0.09] bg-[#18242C] px-3 py-1.5 text-xs font-medium text-[#2DD4BF] shadow-sm">
-                8 Verified Thrill Hubs · Live Sunlit Ocean
-              </span>
-            </div>
 
-            <div className="relative overflow-hidden rounded-3xl border border-white/[0.12] bg-[#131E26] shadow-[0_24px_70px_-15px_rgba(0,0,0,0.65),0_0_50px_-18px_rgba(45,212,191,0.16)]">
-              {/* 3D Canvas Stage */}
-              <div className="relative h-[520px] w-full bg-[radial-gradient(ellipse_at_60%_48%,#E8F4F8_0%,#CEE6F2_100%)] sm:h-[580px] lg:h-[660px]">
-                <IndiaMap3D
-                  selectedHubId={selectedHubId}
-                  onSelectHub={handleSelectHub}
-                  resetTrigger={mapResetTrigger}
-                  pausedMotion={effectivePaused}
-                />
-
-                {/* Top-left Compact Dark Slate Frosted Glass Map Guide Overlay */}
-                <div className="pointer-events-auto absolute left-4 top-4 z-10 w-fit max-w-[270px] rounded-2xl border border-white/[0.12] bg-[rgba(15,24,30,0.82)] p-3.5 text-[#F8FAFC] shadow-[0_16px_40px_rgba(0,0,0,0.45)] backdrop-blur-md sm:p-4">
-                  <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-[#2DD4BF]">
-                    8 THRILL HUBS · INTERACTIVE 3D
-                  </p>
-                  <h3 className="font-display text-lg font-semibold leading-snug tracking-[-0.02em] text-[#F8FAFC] sm:text-xl">
-                    India&apos;s Wildest{' '}
-                    <span className="text-[#2DD4BF]">Bucket-List</span> in 3D
-                  </h3>
-                  <p className="mb-3 mt-1 text-xs leading-relaxed text-[#94A3B8]">
-                    Click any pin to fly in &amp; preview thrills.
-                  </p>
-                  <div className="flex items-center gap-2">
-                    <a
-                      href="#thrill-studio"
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#3572EF] px-3 py-1.5 text-xs font-medium text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#2563EB] hover:shadow-md active:scale-[0.98]"
-                    >
-                      <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-                      3D Dioramas
-                    </a>
-                    <button
-                      type="button"
-                      onClick={handleResetMap}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#202F3A] px-2.5 py-1.5 text-xs font-medium text-[#F8FAFC] transition hover:-translate-y-0.5 hover:bg-[#273946] active:scale-[0.98]"
-                    >
-                      <RotateCcw className="h-3.5 w-3.5 text-[#94A3B8]" aria-hidden="true" />
-                      Reset
-                    </button>
-                  </div>
-                </div>
-
-                {/* Top-right Dark Translucent Pause 3D Control inside Map Container */}
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href="#thrill-studio"
+                  onClick={(e) => handleNavAnchorClick(e, 'thrill-studio')}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#3572EF] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#2563EB] hover:shadow-md active:scale-[0.98]"
+                >
+                  <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+                  3D Dioramas
+                </a>
+                <button
+                  type="button"
+                  onClick={handleResetMap}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-white/[0.12] bg-[#1C2A34] px-4 py-2 text-xs font-semibold text-[#F8FAFC] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#273946] active:scale-[0.98]"
+                >
+                  <RotateCcw className="h-3.5 w-3.5 text-[#2DD4BF]" aria-hidden="true" />
+                  Reset
+                </button>
                 <button
                   type="button"
                   onClick={() => setMotionPaused((p) => !p)}
                   aria-label={effectivePaused ? 'Resume 3D animations' : 'Pause 3D animations'}
                   title={effectivePaused ? 'Resume 3D animations' : 'Pause 3D animations'}
-                  className={`pointer-events-auto absolute right-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-xl border border-white/[0.12] bg-[rgba(15,24,30,0.82)] px-3 py-1.5 text-xs font-medium text-[#F8FAFC] shadow-[0_8px_24px_rgba(0,0,0,0.35)] backdrop-blur-md transition-all hover:-translate-y-0.5 hover:bg-[#202F3A] ${
-                    selectedHub ? 'lg:right-[408px]' : ''
-                  }`}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-white/[0.12] bg-[#1C2A34] px-4 py-2 text-xs font-semibold text-[#F8FAFC] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#273946] active:scale-[0.98]"
                 >
                   {effectivePaused ? (
                     <Play className="h-3.5 w-3.5 text-[#2DD4BF]" aria-hidden="true" />
@@ -562,260 +557,156 @@ export function App() {
                   )}
                   <span>{effectivePaused ? 'Play 3D' : 'Pause 3D'}</span>
                 </button>
-
-                {/* Right-side Dark Slate Experience Preview Drawer (Desktop overlay) */}
-                {selectedHub && (
-                  <div className="pointer-events-auto absolute bottom-16 right-5 top-5 z-20 hidden lg:block">
-                    <ExperiencePreviewPanel
-                      hub={selectedHub}
-                      hubAdventures={selectedHubAdventures}
-                      isSaved={bucket.isSaved}
-                      onToggleSave={bucket.toggleSave}
-                      onOpenDiorama={handleExplore3D}
-                      onBookNow={(adv) => {
-                        setBookingPrefill(null);
-                        setBookingAdventure(adv);
-                      }}
-                      onOpenDetail={handleOpenDetail}
-                      onClose={() => setSelectedHubId(null)}
-                    />
-                  </div>
-                )}
-
-                {/* Bottom Floating Dark Translucent Glass "Fly to Hub" Dock */}
-                <div className="pointer-events-none absolute inset-x-0 bottom-3.5 z-10 px-4 sm:px-6">
-                  <div className="pointer-events-auto mx-auto flex w-fit max-w-full items-center gap-1.5 overflow-x-auto rounded-2xl border border-white/[0.12] bg-[rgba(15,24,30,0.78)] p-1.5 shadow-[0_14px_38px_rgba(0,0,0,0.45)] backdrop-blur-md no-scrollbar">
-                    <span className="hidden shrink-0 items-center gap-1.5 pl-2.5 pr-1 text-xs font-semibold text-[#94A3B8] sm:inline-flex">
-                      <MapPin className="h-3.5 w-3.5 text-[#2DD4BF]" aria-hidden="true" />
-                      Fly to Hub
-                    </span>
-                    {ADVENTURE_HUBS.map((hub) => {
-                      const active = hub.id === selectedHubId;
-                      return (
-                        <button
-                          key={hub.id}
-                          type="button"
-                          onClick={() => handleSelectHub(hub)}
-                          aria-pressed={active}
-                          className={`group inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition ${
-                            active
-                              ? 'bg-[#3572EF] font-semibold text-white shadow-sm'
-                              : 'bg-transparent text-[#F8FAFC]/85 hover:bg-[#202F3A] hover:text-white'
-                          }`}
-                        >
-                          <span
-                            className={`h-1.5 w-1.5 rounded-full transition-colors ${
-                              active
-                                ? 'bg-[#2DD4BF]'
-                                : 'bg-[#94A3B8] group-hover:bg-[#2DD4BF]'
-                            }`}
-                          />
-                          {hub.name}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              {/* Mobile Experience Preview Panel */}
-              {selectedHub && (
-                <div className="border-t border-white/[0.09] bg-[#131E26] p-4 lg:hidden">
-                  <ExperiencePreviewPanel
-                    hub={selectedHub}
-                    hubAdventures={selectedHubAdventures}
-                    isSaved={bucket.isSaved}
-                    onToggleSave={bucket.toggleSave}
-                    onOpenDiorama={handleExplore3D}
-                    onBookNow={(adv) => {
-                      setBookingPrefill(null);
-                      setBookingAdventure(adv);
-                    }}
-                    onOpenDetail={handleOpenDetail}
-                    onClose={() => setSelectedHubId(null)}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
-
-        {/* ---------------------------------------------------------------- */}
-        {/* SECTION B: 3D THRILL PREVIEW STUDIO (#111B22)                    */}
-        {/* ---------------------------------------------------------------- */}
-        <section
-          id="thrill-studio"
-          aria-labelledby="studio-heading"
-          className="border-y border-white/[0.06] bg-[#111B22] py-14"
-        >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#2DD4BF]">
-                  INTERACTIVE 3D PREVIEW
-                </p>
-                <h2
-                  id="studio-heading"
-                  className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#F8FAFC] sm:text-3xl"
-                >
-                  Preview the Thrill Before You Go
-                </h2>
-                <p className="mt-1.5 max-w-2xl text-sm text-[#94A3B8]">
-                  Explore terrain, drop heights, and water conditions in 3D before booking.
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setDioramaResetTrigger((n) => n + 1)}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-white/[0.12] bg-[#1C2A34] px-4 py-2 text-xs font-semibold text-[#F8FAFC] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#273946]"
-                >
-                  <RotateCcw className="h-3.5 w-3.5 text-[#2DD4BF]" aria-hidden="true" />
-                  Reset Camera
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMotionPaused((p) => !p)}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-white/[0.12] bg-[#1C2A34] px-4 py-2 text-xs font-semibold text-[#F8FAFC] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#273946]"
-                >
-                  {effectivePaused ? (
-                    <Play className="h-3.5 w-3.5 text-[#2DD4BF]" aria-hidden="true" />
-                  ) : (
-                    <Pause className="h-3.5 w-3.5 text-[#94A3B8]" aria-hidden="true" />
-                  )}
-                  {effectivePaused ? 'Resume' : 'Pause'}
-                </button>
               </div>
             </div>
 
-            {/* Selectable Diorama Tabs */}
-            <div
-              role="tablist"
-              aria-label="Choose 3D adventure diorama"
-              className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4"
-            >
-              {DIORAMA_TABS.map((tab) => {
-                const Icon = tab.icon;
-                const selected = activeDiorama === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={selected}
-                    onClick={() => setActiveDiorama(tab.id)}
-                    className={`flex items-center gap-3 rounded-2xl border p-3.5 text-left transition-all duration-200 ${
-                      selected
-                        ? '-translate-y-0.5 border-[#2DD4BF]/60 bg-[#1F313D] shadow-[0_16px_38px_rgba(0,0,0,0.35),0_0_24px_rgba(45,212,191,0.12)] ring-1 ring-[#2DD4BF]/30'
-                        : 'border-white/[0.09] bg-[#18242C] text-[#94A3B8] hover:-translate-y-0.5 hover:border-white/[0.16] hover:bg-[#1F2D37]'
-                    }`}
-                  >
-                    <div
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition ${
-                        selected
-                          ? 'bg-[#3572EF] text-white'
-                          : 'bg-[#202F3A] text-[#2DD4BF]'
-                      }`}
-                    >
-                      <Icon className="h-5 w-5" aria-hidden="true" />
-                    </div>
-                    <div className="min-w-0">
-                      <span className="block truncate font-display text-sm font-bold text-[#F8FAFC]">
-                        {tab.label}
-                      </span>
-                      <span className="block truncate text-xs text-[#94A3B8]">{tab.location}</span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Diorama Viewport + Telemetry Card */}
+            {/* 2-Column Split Grid Matching Interactive 3D Preview Proportions */}
             <div className="grid gap-5 lg:grid-cols-12 lg:items-stretch">
-              <div className="relative h-[380px] overflow-hidden rounded-3xl border border-white/[0.12] bg-[#131E26] shadow-[0_24px_55px_-12px_rgba(0,0,0,0.5)] sm:h-[460px] lg:col-span-8 lg:h-auto lg:min-h-[480px]">
-                <AdventureDiorama3D
-                  activeDiorama={activeDiorama}
-                  paused={effectivePaused}
-                  cameraResetTrigger={dioramaResetTrigger}
+              {/* Left Column: Clean Unobstructed 3D India Map Canvas */}
+              <div className="relative h-[380px] overflow-hidden rounded-3xl border border-white/[0.12] bg-[radial-gradient(ellipse_at_60%_48%,#E8F4F8_0%,#CEE6F2_100%)] shadow-[0_24px_55px_-12px_rgba(0,0,0,0.5)] sm:h-[460px] lg:col-span-8 lg:h-[568px]">
+                <IndiaMap3D
+                  selectedHubId={selectedHubId}
+                  onSelectHub={handleSelectHub}
+                  resetTrigger={mapResetTrigger}
+                  pausedMotion={effectivePaused}
                 />
                 <div className="pointer-events-none absolute bottom-3 left-3 rounded-full border border-white/[0.12] bg-[rgba(15,24,30,0.82)] px-3 py-1 text-[11px] font-medium text-[#F8FAFC] shadow-sm backdrop-blur-md">
                   Drag to rotate · Scroll to zoom
                 </div>
               </div>
 
-              <div className="flex flex-col justify-between rounded-3xl border border-white/[0.09] bg-[#18242C] p-6 shadow-[0_16px_40px_rgba(0,0,0,0.35)] lg:col-span-4">
-                <div className="space-y-4">
-                  <div>
-                    <span className="inline-block rounded-full border border-[#2DD4BF]/30 bg-[#2DD4BF]/10 px-3 py-1 text-xs font-semibold text-[#2DD4BF]">
-                      {activeDioramaMeta.location}
+              {/* Right Column: Dark Slate "Fly to Hub" Side Panel */}
+              <aside
+                aria-label="Fly to Adventure Hub"
+                className="flex flex-col overflow-hidden rounded-3xl border border-white/[0.09] bg-[#18242C] shadow-[0_16px_40px_rgba(0,0,0,0.35)] lg:col-span-4 lg:h-[568px]"
+              >
+                {/* Panel Header */}
+                <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-3.5">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#202F3A] text-[#2DD4BF]">
+                      <MapPin className="h-4 w-4" aria-hidden="true" />
                     </span>
-                    <h3 className="mt-3 font-display text-xl font-semibold tracking-[-0.02em] text-[#F8FAFC] sm:text-2xl">
-                      {activeDioramaMeta.headline}
+                    <h3 className="font-display text-sm font-semibold tracking-tight text-[#F8FAFC]">
+                      Fly to Hub
                     </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#94A3B8]">
-                      {activeDioramaMeta.description}
-                    </p>
                   </div>
+                  <span className="rounded-full border border-[#2DD4BF]/30 bg-[#2DD4BF]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#2DD4BF]">
+                    {ADVENTURE_HUBS.length} Hubs
+                  </span>
+                </div>
 
-                  <dl className="divide-y divide-white/[0.08] rounded-2xl border border-white/[0.08] bg-[#131E26] px-4 py-1.5">
-                    {activeDioramaMeta.telemetry.map((item) => (
-                      <div key={item.label} className="flex items-center justify-between py-2.5 text-xs">
-                        <dt className="font-medium text-[#94A3B8]">{item.label}</dt>
-                        <dd className="font-mono font-semibold text-[#F8FAFC]">{item.value}</dd>
+                {/* Vertical Hub List (2-col on tablet, stacked vertical list on desktop/mobile) */}
+                <div className="grid flex-1 grid-cols-1 content-start gap-1.5 overflow-y-auto p-3 sm:grid-cols-2 lg:grid-cols-1">
+                  {ADVENTURE_HUBS.map((hub) => {
+                    const active = hub.id === selectedHubId;
+                    const lead = leadAdventureByHubId.get(hub.id);
+                    return (
+                      <button
+                        key={hub.id}
+                        type="button"
+                        onClick={() => handleSelectHub(hub)}
+                        aria-pressed={active}
+                        className={`group flex w-full items-center justify-between gap-2.5 rounded-xl border px-3 py-2 text-left transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#2DD4BF] lg:py-1.5 ${
+                          active
+                            ? 'border-[#2DD4BF]/60 bg-[#1F313D] shadow-[0_8px_22px_rgba(0,0,0,0.28),0_0_16px_rgba(45,212,191,0.12)] ring-1 ring-[#3572EF]/40'
+                            : 'border-white/[0.06] bg-[#131E26]/70 hover:border-white/[0.15] hover:bg-[#1F2D37]'
+                        }`}
+                      >
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span
+                            className={`h-2 w-2 shrink-0 rounded-full transition-all ${
+                              active
+                                ? 'bg-[#2DD4BF] shadow-[0_0_8px_#2DD4BF]'
+                                : 'bg-[#94A3B8] group-hover:bg-[#2DD4BF]'
+                            }`}
+                          />
+                          <div className="min-w-0">
+                            <span className="block truncate text-xs font-semibold text-[#F8FAFC]">
+                              {hub.name}
+                            </span>
+                            <span className="block truncate text-[11px] text-[#94A3B8]">
+                              {hub.state} · {lead ? lead.category : hub.code}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          {lead && (
+                            <span className="font-mono text-[11px] font-medium text-[#94A3B8]">
+                              {formatINR(lead.priceInr)}
+                            </span>
+                          )}
+                          <ArrowUpRight
+                            className={`h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 ${
+                              active ? 'text-[#2DD4BF]' : 'text-[#94A3B8] group-hover:text-[#F8FAFC]'
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Selected Hub Quick Action Footer */}
+                {selectedHub && selectedLeadAdventure ? (
+                  <div className="border-t border-white/[0.08] bg-[#131E26] px-4 py-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-semibold text-[#F8FAFC]">
+                          {selectedLeadAdventure.title}
+                        </p>
+                        <p className="text-[11px] text-[#2DD4BF]">
+                          From {formatINR(selectedLeadAdventure.priceInr)} ·{' '}
+                          <span className="text-[#94A3B8]">{selectedHub.elevation}</span>
+                        </p>
                       </div>
-                    ))}
-                  </dl>
-
-                  <div className="flex items-start gap-2 rounded-xl border border-[#2DD4BF]/25 bg-[#2DD4BF]/10 p-3 text-xs font-medium text-[#2DD4BF]">
-                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#2DD4BF]" aria-hidden="true" />
-                    <span>{featuredDioramaAdventure.safetyNotes[0]}</span>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => handleExplore3D(selectedLeadAdventure)}
+                          className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/[0.12] bg-[#202F3A] px-2.5 text-[11px] font-semibold text-[#F8FAFC] transition hover:bg-[#273946]"
+                        >
+                          <Compass className="h-3 w-3 text-[#2DD4BF]" aria-hidden="true" />
+                          3D
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenDetail(selectedLeadAdventure)}
+                          className="inline-flex h-8 items-center rounded-lg bg-[#3572EF] px-3 text-[11px] font-semibold text-white transition hover:bg-[#2563EB]"
+                        >
+                          Details
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleResetMap}
+                          aria-label="Clear selected hub"
+                          title="Reset map camera"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/[0.12] bg-[#1C2A34] text-[#94A3B8] transition hover:bg-[#273946] hover:text-[#F8FAFC]"
+                        >
+                          <X className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
                   </div>
-                </div>
-
-                <div className="mt-5 border-t border-white/[0.08] pt-4">
-                  <div className="mb-3 flex items-baseline justify-between">
-                    <span className="text-xs font-semibold text-[#94A3B8]">Flagship Pass</span>
-                    <span className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#F8FAFC]">
-                      {formatINR(featuredDioramaAdventure.priceInr)}
-                    </span>
+                ) : (
+                  <div className="border-t border-white/[0.08] bg-[#131E26]/70 px-4 py-2.5 text-[11px] text-[#94A3B8]">
+                    Select a hub above or click any 3D beacon to fly directly to it.
                   </div>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <button
-                      type="button"
-                      onClick={() => bucket.toggleSave(featuredDioramaAdventure.id)}
-                      aria-pressed={bucket.isSaved(featuredDioramaAdventure.id)}
-                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#202F3A] px-3 py-2 text-xs font-bold text-[#F8FAFC] transition hover:bg-[#273946]"
-                    >
-                      <Bookmark
-                        className="h-4 w-4 text-[#2DD4BF]"
-                        fill={bucket.isSaved(featuredDioramaAdventure.id) ? 'currentColor' : 'none'}
-                        aria-hidden="true"
-                      />
-                      {bucket.isSaved(featuredDioramaAdventure.id) ? 'Saved' : 'Save Thrill'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setBookingPrefill(null);
-                        setBookingAdventure(featuredDioramaAdventure);
-                      }}
-                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#3572EF] px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#2563EB] hover:shadow-md"
-                    >
-                      <Ticket className="h-4 w-4" aria-hidden="true" />
-                      Book Now
-                    </button>
-                  </div>
-                </div>
-              </div>
+                )}
+              </aside>
             </div>
           </div>
         </section>
 
         {/* ---------------------------------------------------------------- */}
-        {/* SECTION C: EXPERIENCE EXPLORER & 3D TILT CARDS (#0F181E)         */}
+        {/* SECTION 3: DESTINATIONS CATALOG & 3D TILT CARDS (#111B22)        */}
         {/* ---------------------------------------------------------------- */}
-        <section id="explorer" aria-labelledby="explorer-heading" className="bg-[#0F181E] py-14">
+        <section
+          id="explorer"
+          aria-labelledby="explorer-heading"
+          className="scroll-mt-20 border-t border-white/[0.06] bg-[#111B22] py-14"
+        >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
               <div>
@@ -990,13 +881,9 @@ export function App() {
                 ))}
               </div>
             )}
-          </div>
-        </section>
 
-        {/* Bucket List Progress Banner */}
-        <section className="bg-[#0F181E] pb-4 pt-2">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-white/[0.09] bg-[#18242C] p-6 shadow-[0_16px_40px_rgba(0,0,0,0.35)] sm:flex-row sm:items-center sm:p-8">
+            {/* Live Bucket List Progress Tracker */}
+            <div className="mt-10 flex flex-col items-start justify-between gap-6 rounded-3xl border border-white/[0.09] bg-[#18242C] p-6 shadow-[0_16px_40px_rgba(0,0,0,0.35)] sm:flex-row sm:items-center sm:p-8">
               <div className="max-w-xl flex-1 space-y-2">
                 <p className="text-xs font-semibold uppercase tracking-widest text-[#2DD4BF]">
                   Live Bucket List Tracker
@@ -1032,11 +919,183 @@ export function App() {
             </div>
           </div>
         </section>
+
+        {/* ---------------------------------------------------------------- */}
+        {/* SECTION 4: INTERACTIVE 3D PREVIEWS STUDIO (#0F181E)              */}
+        {/* ---------------------------------------------------------------- */}
+        <section
+          id="thrill-studio"
+          aria-labelledby="studio-heading"
+          className="scroll-mt-20 border-t border-white/[0.06] bg-[#0F181E] py-14"
+        >
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#2DD4BF]">
+                  INTERACTIVE 3D PREVIEW
+                </p>
+                <h2
+                  id="studio-heading"
+                  className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#F8FAFC] sm:text-3xl"
+                >
+                  Preview the Thrill Before You Go
+                </h2>
+                <p className="mt-1.5 max-w-2xl text-sm text-[#94A3B8]">
+                  Explore terrain, drop heights, and water conditions in 3D before booking.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setDioramaResetTrigger((n) => n + 1)}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-white/[0.12] bg-[#1C2A34] px-4 py-2 text-xs font-semibold text-[#F8FAFC] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#273946]"
+                >
+                  <RotateCcw className="h-3.5 w-3.5 text-[#2DD4BF]" aria-hidden="true" />
+                  Reset Camera
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMotionPaused((p) => !p)}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-white/[0.12] bg-[#1C2A34] px-4 py-2 text-xs font-semibold text-[#F8FAFC] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#273946]"
+                >
+                  {effectivePaused ? (
+                    <Play className="h-3.5 w-3.5 text-[#2DD4BF]" aria-hidden="true" />
+                  ) : (
+                    <Pause className="h-3.5 w-3.5 text-[#94A3B8]" aria-hidden="true" />
+                  )}
+                  {effectivePaused ? 'Resume' : 'Pause'}
+                </button>
+              </div>
+            </div>
+
+            {/* Selectable Diorama Tabs */}
+            <div
+              role="tablist"
+              aria-label="Choose 3D adventure diorama"
+              className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4"
+            >
+              {DIORAMA_TABS.map((tab) => {
+                const Icon = tab.icon;
+                const selected = activeDiorama === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => setActiveDiorama(tab.id)}
+                    className={`flex items-center gap-3 rounded-2xl border p-3.5 text-left transition-all duration-200 ${
+                      selected
+                        ? '-translate-y-0.5 border-[#2DD4BF]/60 bg-[#1F313D] shadow-[0_16px_38px_rgba(0,0,0,0.35),0_0_24px_rgba(45,212,191,0.12)] ring-1 ring-[#2DD4BF]/30'
+                        : 'border-white/[0.09] bg-[#18242C] text-[#94A3B8] hover:-translate-y-0.5 hover:border-white/[0.16] hover:bg-[#1F2D37]'
+                    }`}
+                  >
+                    <div
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition ${
+                        selected
+                          ? 'bg-[#3572EF] text-white'
+                          : 'bg-[#202F3A] text-[#2DD4BF]'
+                      }`}
+                    >
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="block truncate font-display text-sm font-bold text-[#F8FAFC]">
+                        {tab.label}
+                      </span>
+                      <span className="block truncate text-xs text-[#94A3B8]">{tab.location}</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Diorama Viewport + Telemetry Card */}
+            <div className="grid gap-5 lg:grid-cols-12 lg:items-stretch">
+              <div className="relative h-[380px] overflow-hidden rounded-3xl border border-white/[0.12] bg-[#131E26] shadow-[0_24px_55px_-12px_rgba(0,0,0,0.5)] sm:h-[460px] lg:col-span-8 lg:h-auto lg:min-h-[480px]">
+                <AdventureDiorama3D
+                  activeDiorama={activeDiorama}
+                  paused={effectivePaused}
+                  cameraResetTrigger={dioramaResetTrigger}
+                />
+                <div className="pointer-events-none absolute bottom-3 left-3 rounded-full border border-white/[0.12] bg-[rgba(15,24,30,0.82)] px-3 py-1 text-[11px] font-medium text-[#F8FAFC] shadow-sm backdrop-blur-md">
+                  Drag to rotate · Scroll to zoom
+                </div>
+              </div>
+
+              <div className="flex flex-col justify-between rounded-3xl border border-white/[0.09] bg-[#18242C] p-6 shadow-[0_16px_40px_rgba(0,0,0,0.35)] lg:col-span-4">
+                <div className="space-y-4">
+                  <div>
+                    <span className="inline-block rounded-full border border-[#2DD4BF]/30 bg-[#2DD4BF]/10 px-3 py-1 text-xs font-semibold text-[#2DD4BF]">
+                      {activeDioramaMeta.location}
+                    </span>
+                    <h3 className="mt-3 font-display text-xl font-semibold tracking-[-0.02em] text-[#F8FAFC] sm:text-2xl">
+                      {activeDioramaMeta.headline}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[#94A3B8]">
+                      {activeDioramaMeta.description}
+                    </p>
+                  </div>
+
+                  <dl className="divide-y divide-white/[0.08] rounded-2xl border border-white/[0.08] bg-[#131E26] px-4 py-1.5">
+                    {activeDioramaMeta.telemetry.map((item) => (
+                      <div key={item.label} className="flex items-center justify-between py-2.5 text-xs">
+                        <dt className="font-medium text-[#94A3B8]">{item.label}</dt>
+                        <dd className="font-mono font-semibold text-[#F8FAFC]">{item.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+
+                  <div className="flex items-start gap-2 rounded-xl border border-[#2DD4BF]/25 bg-[#2DD4BF]/10 p-3 text-xs font-medium text-[#2DD4BF]">
+                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#2DD4BF]" aria-hidden="true" />
+                    <span>{featuredDioramaAdventure.safetyNotes[0]}</span>
+                  </div>
+                </div>
+
+                <div className="mt-5 border-t border-white/[0.08] pt-4">
+                  <div className="mb-3 flex items-baseline justify-between">
+                    <span className="text-xs font-semibold text-[#94A3B8]">Flagship Pass</span>
+                    <span className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#F8FAFC]">
+                      {formatINR(featuredDioramaAdventure.priceInr)}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => bucket.toggleSave(featuredDioramaAdventure.id)}
+                      aria-pressed={bucket.isSaved(featuredDioramaAdventure.id)}
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#202F3A] px-3 py-2 text-xs font-bold text-[#F8FAFC] transition hover:bg-[#273946]"
+                    >
+                      <Bookmark
+                        className="h-4 w-4 text-[#2DD4BF]"
+                        fill={bucket.isSaved(featuredDioramaAdventure.id) ? 'currentColor' : 'none'}
+                        aria-hidden="true"
+                      />
+                      {bucket.isSaved(featuredDioramaAdventure.id) ? 'Saved' : 'Save Thrill'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setBookingPrefill(null);
+                        setBookingAdventure(featuredDioramaAdventure);
+                      }}
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg bg-[#3572EF] px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#2563EB] hover:shadow-md"
+                    >
+                      <Ticket className="h-4 w-4" aria-hidden="true" />
+                      Book Now
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
           </>
         )}
       </main>
 
-      <footer className="mt-14 border-t border-white/[0.06] bg-[#131E26] py-8">
+      <footer className="border-t border-white/[0.06] bg-[#131E26] py-8">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-5 px-4 text-xs text-[#94A3B8] sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <div>
             <p className="font-display text-sm font-semibold tracking-[-0.02em] text-[#F8FAFC]">
@@ -1052,11 +1111,25 @@ export function App() {
             </span>
             <nav aria-label="Footer" className="flex flex-wrap items-center gap-4 font-medium">
               <a
+                href="#home"
+                onClick={(e) => handleNavAnchorClick(e, 'home')}
+                className="text-[#94A3B8] transition hover:text-[#2DD4BF]"
+              >
+                Home
+              </a>
+              <a
                 href="#india-map"
                 onClick={(e) => handleNavAnchorClick(e, 'india-map')}
                 className="text-[#94A3B8] transition hover:text-[#2DD4BF]"
               >
-                3D Map
+                3D India Map
+              </a>
+              <a
+                href="#explorer"
+                onClick={(e) => handleNavAnchorClick(e, 'explorer')}
+                className="text-[#94A3B8] transition hover:text-[#2DD4BF]"
+              >
+                Destinations
               </a>
               <a
                 href="#thrill-studio"
@@ -1064,13 +1137,6 @@ export function App() {
                 className="text-[#94A3B8] transition hover:text-[#2DD4BF]"
               >
                 3D Previews
-              </a>
-              <a
-                href="#explorer"
-                onClick={(e) => handleNavAnchorClick(e, 'explorer')}
-                className="text-[#94A3B8] transition hover:text-[#2DD4BF]"
-              >
-                Explore
               </a>
               <button
                 type="button"

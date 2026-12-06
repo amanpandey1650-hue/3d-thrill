@@ -23,8 +23,8 @@ interface IndiaMap3DProps {
   pausedMotion: boolean;
 }
 
-const DEFAULT_CAMERA_POS = new THREE.Vector3(-1.35, 10.6, 10.6);
-const DEFAULT_CAMERA_TARGET = new THREE.Vector3(-1.45, 0.0, 0.35);
+const DEFAULT_CAMERA_POS = new THREE.Vector3(0.15, 11.4, 11.2);
+const DEFAULT_CAMERA_TARGET = new THREE.Vector3(0.15, 0.0, 0.0);
 
 /**
  * Normalizes ExtrudeGeometry UVs into [0, 1] across India's geographic bounding box
@@ -920,7 +920,7 @@ function CameraRig({ selectedHub, resetTrigger, pausedMotion }: CameraRigProps) 
       minPolarAngle={0.28}
       maxPolarAngle={Math.PI / 2.25}
       minDistance={2.8}
-      maxDistance={15.5}
+      maxDistance={18.0}
       enablePan
       panSpeed={0.6}
       rotateSpeed={0.68}
@@ -1088,7 +1088,7 @@ export function IndiaMap3D(props: IndiaMap3DProps) {
       <React.Suspense fallback={<CanvasLoadingFallback label="Rendering Daylight 3D Map of India..." />}>
         <Canvas
           dpr={[1, 1.5]}
-          camera={{ position: [-1.35, 10.6, 10.6], fov: 44, near: 0.1, far: 60 }}
+          camera={{ position: [0.15, 11.4, 11.2], fov: 44, near: 0.1, far: 60 }}
           gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
           className="h-full w-full"
         >
